@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2>📊 Admin Dashboard</h2>
+  <a href="/admin/" class="btn btn-outline-primary btn-sm">Django Admin →</a>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+  <div class="col-md-2 col-6 mb-3">
+    <div class="card text-white bg-primary shadow text-center p-3">
+      <h3>{{ total_users }}</h3><p class="mb-0 small">Users</p>
+    </div>
+  </div>
+  <div class="col-md-2 col-6 mb-3">
+    <div class="card text-white bg-success shadow text-center p-3">
+      <h3>{{ total_courses }}</h3><p class="mb-0 small">Courses</p>
+    </div>
+  </div>
+  <div class="col-md-2 col-6 mb-3">
+    <div class="card text-white bg-warning shadow text-center p-3">
+      <h3>{{ total_enrollments }}</h3><p class="mb-0 small">Enrollments</p>
+    </div>
+  </div>
+  <div class="col-md-2 col-6 mb-3">
+    <div class="card text-white bg-danger shadow text-center p-3">
+      <h3>{{ total_reviews }}</h3><p class="mb-0 small">Reviews</p>
+    </div>
+  </div>
+  <div class="col-md-2 col-6 mb-3">
+    <div class="card text-white bg-info shadow text-center p-3">
+      <h3>{{ total_posts }}</h3><p class="mb-0 small">Blog Posts</p>
+    </div>
+  </div>
+</div>
+
+<!-- Charts -->
+<div class="row mb-4">
+  <div class="col-md-7 mb-4">
+    <div class="card shadow p-3">
+      <h5>📈 Top Enrolled Courses</h5>
+      <canvas id="courseChart"></canvas>
+    </div>
+  </div>
+  <div class="col-md-5 mb-4">
+    <div class="card shadow p-3">
+      <h5>🍩 By Category</h5>
+      <canvas id="catChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="row">
+  <div class="col-md-6 mb-4">
+    <div class="card shadow">
+      <div class="card-header"><h6 class="mb-0">👥 Recent Users</h6></div>
+      <ul class="list-group list-group-flush">
+        {% for u in recent_users %}
+        <li class="list-group-item d-flex justify-content-between">
+          <span>{{ u.username }}</span>
+          <small class="text-muted">{{ u.date_joined|date:"d M Y" }}</small>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-md-6 mb-4">
+    <div class="card shadow">
+      <div class="card-header"><h6 class="mb-0">📚 Recent Enrollments</h6></div>
+      <ul class="list-group list-group-flush">
+        {% for e in recent_enrollments %}
+        <li class="list-group-item d-flex justify-content-between">
+          <span>{{ e.user.username }} → {{ e.course.title|truncatechars:25 }}</span>
+          <small class="text-muted">{{ e.enrolled_at|date:"d M" }}</small>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const courseLabels = [{% for c in top_courses %}"{{ c.course__title|truncatechars:20 }}",{% endfor %}];
+const courseCounts = [{% for c in top_courses %}{{ c.count }},{% endfor %}];
+new Chart(document.getElementById('courseChart'), {
+  type: 'bar',
+  data: {
+    labels: courseLabels,
+    datasets: [{ label: 'Enrollments', data: courseCounts,
+      backgroundColor: 'rgba(54,162,235,0.7)', borderRadius: 6 }]
+  },
+  options: { responsive: true, plugins: { legend: { display: false } } }
+});
+
+const catLabels = [{% for c in cat_stats %}"{{ c.course__category__name }}",{% endfor %}];
+const catCounts = [{% for c in cat_stats %}{{ c.count }},{% endfor %}];
+new Chart(document.getElementById('catChart'), {
+  type: 'doughnut',
+  data: {
+    labels: catLabels,
+    datasets: [{ data: catCounts,
+      backgroundColor: ['#FF6384','#36A2EB','#FFCE56','#4BC0C0','#9966FF'] }]
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+  <div class="row">
+
+    <!-- LEFT - Profile Card -->
+    <div class="col-md-4 mb-4">
+      <div class="card border-0 shadow-lg rounded-4 text-center p-4">
+        {% if profile.avatar %}
+        <img src="{{ profile.avatar }}" class="rounded-circle mb-3 mx-auto d-block"
+             style="width:120px; height:120px; object-fit:cover;">
+        {% else %}
+        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto mb-3"
+             style="width:120px; height:120px; font-size:3rem;">
+          👑
+        </div>
+        {% endif %}
+        <h4 class="fw-bold">{{ user.get_full_name|default:user.username }}</h4>
+        <span class="badge bg-danger px-3 py-2 mb-2">Admin</span>
+        <p class="text-muted small">{{ user.email }}</p>
+        <p class="text-muted small"><i class="fas fa-phone me-1"></i>{{ profile.phone|default:'Not set' }}</p>
+        <hr>
+        <div class="row text-center g-2">
+          <div class="col-6">
+            <div class="p-2 rounded-3 bg-light">
+              <div class="fw-bold text-primary">{{ user.date_joined|date:"d M Y" }}</div>
+              <small class="text-muted">Joined</small>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-2 rounded-3 bg-light">
+              <div class="fw-bold text-success">Active</div>
+              <small class="text-muted">Status</small>
+            </div>
+          </div>
+        </div>
+        <div class="mt-3">
+          <a href="{% url 'dashboard' %}" class="btn btn-primary w-100 rounded-pill mb-2">
+            <i class="fas fa-chart-bar me-2"></i>Dashboard
+          </a>
+          <a href="/admin/" class="btn btn-outline-secondary w-100 rounded-pill">
+            <i class="fas fa-cog me-2"></i>Django Admin
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT - Edit Profile Form -->
+    <div class="col-md-8 mb-4">
+      <div class="card border-0 shadow-lg rounded-4">
+        <div class="card-header border-0 rounded-top-4 p-4"
+             style="background: linear-gradient(135deg, #4f46e5, #7c3aed);">
+          <h5 class="text-white fw-bold mb-0">
+            <i class="fas fa-user-shield me-2"></i>Admin Profile Settings
+          </h5>
+        </div>
+        <div class="card-body p-4">
+          <form method="post" action="{% url 'update_admin_profile' %}">
+            {% csrf_token %}
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">First Name</label>
+                <input type="text" name="first_name" class="form-control rounded-3"
+                       value="{{ user.first_name }}" placeholder="First name">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Last Name</label>
+                <input type="text" name="last_name" class="form-control rounded-3"
+                       value="{{ user.last_name }}" placeholder="Last name">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Email Address</label>
+                <input type="email" name="email" class="form-control rounded-3"
+                       value="{{ user.email }}" placeholder="admin@email.com">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Phone Number</label>
+                <input type="text" name="phone" class="form-control rounded-3"
+                       value="{{ profile.phone }}" placeholder="+919876543210">
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-semibold">Profile Photo URL</label>
+                <input type="url" name="avatar" class="form-control rounded-3"
+                       value="{{ profile.avatar }}" placeholder="https://example.com/photo.jpg">
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-semibold">Bio</label>
+                <textarea name="bio" class="form-control rounded-3" rows="3"
+                          placeholder="About you...">{{ profile.bio }}</textarea>
+              </div>
+              <div class="col-12">
+                <button type="submit" class="btn btn-lg text-white fw-bold w-100 rounded-pill"
+                        style="background: linear-gradient(135deg, #4f46e5, #7c3aed); border:none;">
+                  <i class="fas fa-save me-2"></i>Save Profile
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="card border-0 shadow-sm rounded-4 mt-4">
+        <div class="card-body p-4">
+          <h6 class="fw-bold mb-3"><i class="fas fa-chart-pie me-2 text-primary"></i>Quick Actions</h6>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <a href="{% url 'all_courses' %}" class="btn btn-outline-primary w-100 rounded-pill">
+                <i class="fas fa-book me-1"></i>Manage Courses
+              </a>
+            </div>
+            <div class="col-md-4">
+              <a href="{% url 'leaderboard' %}" class="btn btn-outline-warning w-100 rounded-pill">
+                <i class="fas fa-trophy me-1"></i>Leaderboard
+              </a>
+            </div>
+            <div class="col-md-4">
+              <a href="{% url 'newsletter' %}" class="btn btn-outline-success w-100 rounded-pill">
+                <i class="fas fa-envelope me-1"></i>Newsletter
+              </a>
+            </div>
+            <div class="col-md-4">
+              <a href="{% url 'blog_list' %}" class="btn btn-outline-info w-100 rounded-pill">
+                <i class="fas fa-blog me-1"></i>Blog Posts
+              </a>
+            </div>
+            <div class="col-md-4">
+              <a href="{% url 'user_analytics' %}" class="btn btn-outline-secondary w-100 rounded-pill">
+                <i class="fas fa-chart-bar me-1"></i>Analytics
+              </a>
+            </div>
+            <div class="col-md-4">
+              <a href="/admin/" class="btn btn-outline-danger w-100 rounded-pill">
+                <i class="fas fa-cog me-1"></i>Django Admin
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

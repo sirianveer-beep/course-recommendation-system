@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CourseAI — Smart Learning</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --secondary: #7c3aed;
+      --accent: #06b6d4;
+      --dark: #0f172a;
+      --card-bg: #1e293b;
+    }
+    body {
+      background: var(--dark);
+      color: #e2e8f0;
+      font-family: 'Segoe UI', sans-serif;
+    }
+    .navbar {
+      background: rgba(15,23,42,0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(99,102,241,0.2);
+      padding: 1rem 0;
+    }
+    .navbar-brand {
+      font-size: 1.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #4f46e5, #06b6d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .nav-link { color: #94a3b8 !important; font-weight: 500; transition: color 0.3s; }
+    .nav-link:hover { color: #fff !important; }
+    .btn-nav {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: white; border: none;
+      padding: 0.5rem 1.5rem;
+      border-radius: 50px; font-weight: 600; transition: all 0.3s;
+    }
+    .btn-nav:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(79,70,229,0.4); color: white; }
+    .hero {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0c1445 100%);
+      position: relative; overflow: hidden; display: flex; align-items: center;
+    }
+    .hero::before {
+      content: ''; position: absolute;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(79,70,229,0.15) 0%, transparent 70%);
+      top: -100px; right: -100px; border-radius: 50%;
+    }
+    .hero-title { font-size: 3.5rem; font-weight: 900; line-height: 1.1; }
+    .hero-title span {
+      background: linear-gradient(135deg, #4f46e5, #06b6d4);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-subtitle { font-size: 1.2rem; color: #94a3b8; max-width: 500px; }
+    .btn-primary-custom {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: white; border: none; padding: 0.9rem 2.5rem;
+      border-radius: 50px; font-size: 1.1rem; font-weight: 700;
+      transition: all 0.3s; text-decoration: none; display: inline-block;
+    }
+    .btn-primary-custom:hover { transform: translateY(-3px); box-shadow: 0 15px 35px rgba(79,70,229,0.4); color: white; }
+    .btn-outline-custom {
+      border: 2px solid rgba(255,255,255,0.3); color: white;
+      padding: 0.9rem 2.5rem; border-radius: 50px;
+      font-size: 1.1rem; font-weight: 600; transition: all 0.3s;
+      text-decoration: none; display: inline-block;
+    }
+    .btn-outline-custom:hover { border-color: #4f46e5; color: white; background: rgba(79,70,229,0.1); }
+    .stat-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px; padding: 1.5rem; text-align: center;
+    }
+    .stat-number {
+      font-size: 2.5rem; font-weight: 900;
+      background: linear-gradient(135deg, #4f46e5, #06b6d4);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .stat-label { color: #94a3b8; font-size: 0.9rem; }
+    .features { background: #0f172a; padding: 6rem 0; }
+    .section-title { font-size: 2.5rem; font-weight: 800; text-align: center; margin-bottom: 1rem; }
+    .section-title span {
+      background: linear-gradient(135deg, #4f46e5, #06b6d4);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .section-subtitle { text-align: center; color: #64748b; font-size: 1.1rem; margin-bottom: 3rem; }
+    .feature-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(99,102,241,0.2);
+      border-radius: 20px; padding: 2rem; height: 100%; transition: all 0.3s;
+    }
+    .feature-card:hover { transform: translateY(-8px); border-color: #4f46e5; box-shadow: 0 20px 40px rgba(79,70,229,0.2); }
+    .feature-icon {
+      width: 60px; height: 60px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      border-radius: 16px; display: flex; align-items: center;
+      justify-content: center; font-size: 1.5rem; margin-bottom: 1.2rem;
+    }
+    .feature-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.7rem; }
+    .feature-desc { color: #64748b; line-height: 1.6; }
+    .courses-section { background: #1e293b; padding: 6rem 0; }
+    .course-card {
+      background: var(--dark);
+      border: 1px solid rgba(99,102,241,0.15);
+      border-radius: 20px; overflow: hidden; transition: all 0.3s; height: 100%;
+    }
+    .course-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.3); border-color: #4f46e5; }
+    .course-img {
+      height: 180px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      display: flex; align-items: center; justify-content: center; font-size: 3rem;
+    }
+    .course-body { padding: 1.5rem; }
+    .course-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; color: #f1f5f9; }
+    .course-level { display: inline-block; padding: 0.2rem 0.8rem; border-radius: 50px; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.8rem; }
+    .level-beginner { background: rgba(16,185,129,0.2); color: #10b981; }
+    .level-intermediate { background: rgba(245,158,11,0.2); color: #f59e0b; }
+    .level-advanced { background: rgba(239,68,68,0.2); color: #ef4444; }
+    .course-rating { color: #f59e0b; font-size: 0.9rem; }
+    .btn-enroll {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: white; border: none; padding: 0.6rem 1.5rem;
+      border-radius: 50px; font-weight: 600; width: 100%;
+      transition: all 0.3s; text-decoration: none; display: block; text-align: center; margin-top: 1rem;
+    }
+    .btn-enroll:hover { opacity: 0.9; color: white; transform: translateY(-2px); }
+    .cta-section { background: linear-gradient(135deg, #4f46e5, #7c3aed); padding: 6rem 0; text-align: center; }
+    .cta-title { font-size: 2.8rem; font-weight: 900; color: white; margin-bottom: 1rem; }
+    .cta-subtitle { color: rgba(255,255,255,0.8); font-size: 1.1rem; margin-bottom: 2rem; }
+    .btn-cta {
+      background: white; color: #4f46e5; border: none;
+      padding: 1rem 3rem; border-radius: 50px; font-size: 1.1rem;
+      font-weight: 700; transition: all 0.3s; text-decoration: none; display: inline-block;
+    }
+    .btn-cta:hover { transform: translateY(-3px); box-shadow: 0 15px 35px rgba(0,0,0,0.2); color: #4f46e5; }
+    footer { background: #020617; padding: 3rem 0 1.5rem; border-top: 1px solid rgba(99,102,241,0.2); }
+    .footer-brand {
+      font-size: 1.5rem; font-weight: 800;
+      background: linear-gradient(135deg, #4f46e5, #06b6d4);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .footer-text { color: #475569; font-size: 0.9rem; }
+    .footer-link { color: #64748b; text-decoration: none; transition: color 0.3s; }
+    .footer-link:hover { color: #4f46e5; }
+    .floating { animation: floating 3s ease-in-out infinite; }
+    @keyframes floating {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+    .badge-custom {
+      background: rgba(79,70,229,0.2); color: #818cf8;
+      border: 1px solid rgba(79,70,229,0.3);
+      padding: 0.4rem 1rem; border-radius: 50px;
+      font-size: 0.85rem; font-weight: 600; display: inline-block; margin-bottom: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg sticky-top">
+  <div class="container">
+    <a class="navbar-brand" href="/"><i class="fas fa-graduation-cap me-2"></i>CourseAI</a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <i class="fas fa-bars text-white"></i>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav mx-auto">
+        <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+        <li class="nav-item"><a class="nav-link" href="#courses">Courses</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'blog_list' %}">Blog</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'contact' %}">Contact</a></li>
+      </ul>
+      <div class="d-flex gap-2">
+        <a href="{% url 'login' %}" class="btn-nav btn">Login</a>
+        <a href="{% url 'register' %}" class="btn-nav btn" style="background: linear-gradient(135deg, #06b6d4, #4f46e5);">Sign Up Free</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container position-relative" style="z-index:1;">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="badge-custom"><i class="fas fa-robot me-2"></i>AI-Powered Learning Platform</div>
+        <h1 class="hero-title">
+          Learn Smarter with <span>AI-Powered</span> Course Recommendations
+        </h1>
+        <p class="hero-subtitle mt-3 mb-4">
+          Discover courses tailored to your interests, skill level, and learning goals.
+          Let our Machine Learning engine guide your learning journey.
+        </p>
+        <div class="d-flex gap-3 flex-wrap">
+          <a href="{% url 'register' %}" class="btn-primary-custom">
+            <i class="fas fa-rocket me-2"></i>Get Started Free
+          </a>
+          <a href="#courses" class="btn-outline-custom">
+            <i class="fas fa-play me-2"></i>Browse Courses
+          </a>
+        </div>
+        <div class="row g-3 mt-5">
+          <div class="col-4">
+            <div class="stat-card">
+              <div class="stat-number">{{ total_courses }}+</div>
+              <div class="stat-label">Courses</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="stat-card">
+              <div class="stat-number">{{ total_categories }}+</div>
+              <div class="stat-label">Categories</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="stat-card">
+              <div class="stat-number">100%</div>
+              <div class="stat-label">Free to Start</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6 text-center">
+        <div class="floating">
+          <div style="width:380px; height:380px; margin:auto; background: linear-gradient(135deg, rgba(79,70,229,0.3), rgba(6,182,212,0.2)); border-radius:50%; display:flex; align-items:center; justify-content:center; border: 2px solid rgba(79,70,229,0.3);">
+            <i class="fas fa-graduation-cap" style="font-size:8rem; background: linear-gradient(135deg, #4f46e5, #06b6d4); -webkit-background-clip:text; -webkit-text-fill-color:transparent;"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="container">
+    <h2 class="section-title">Why Choose <span>CourseAI?</span></h2>
+    <p class="section-subtitle">Everything you need to accelerate your learning journey</p>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-robot text-white"></i></div>
+          <div class="feature-title">AI Recommendations</div>
+          <div class="feature-desc">Our ML engine analyzes your interests and skill level to suggest the most relevant courses just for you.</div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-chart-line text-white"></i></div>
+          <div class="feature-title">Progress Tracking</div>
+          <div class="feature-desc">Track your learning progress in real-time and earn certificates upon course completion.</div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-comments text-white"></i></div>
+          <div class="feature-title">AI Chatbot Assistant</div>
+          <div class="feature-desc">Get instant help from our Gemini-powered AI chatbot for course guidance and learning support.</div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-trophy text-white"></i></div>
+          <div class="feature-title">Gamified Learning</div>
+          <div class="feature-desc">Earn points, climb the leaderboard, and stay motivated with our gamification system.</div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-certificate text-white"></i></div>
+          <div class="feature-title">Certificates</div>
+          <div class="feature-desc">Earn verified certificates for completed courses to showcase your skills to employers.</div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-globe text-white"></i></div>
+          <div class="feature-title">Multi-Language</div>
+          <div class="feature-desc">Access the platform in English, Hindi, Tamil, French, German, Spanish and more languages.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COURSES -->
+<section class="courses-section" id="courses">
+  <div class="container">
+    <h2 class="section-title">Top Rated <span>Courses</span></h2>
+    <p class="section-subtitle">Handpicked courses to kickstart your learning</p>
+    {% if featured_courses %}
+    <div class="row g-4">
+      {% for course in featured_courses %}
+      <div class="col-md-6 col-lg-4">
+        <div class="course-card">
+          <div class="course-img">
+            {% if 'python' in course.title|lower %}&#x1F40D;
+            {% elif 'ml' in course.title|lower or 'machine' in course.title|lower %}&#x1F916;
+            {% elif 'web' in course.title|lower %}&#x1F310;
+            {% elif 'data' in course.title|lower %}&#x1F4CA;
+            {% elif 'ai' in course.title|lower %}&#x2728;
+            {% else %}&#x1F4DA;
+            {% endif %}
+          </div>
+          <div class="course-body">
+            <div class="course-level level-{{ course.level }}">{{ course.level|title }}</div>
+            <div class="course-title">{{ course.title }}</div>
+            <div class="course-rating">
+              <i class="fas fa-star"></i><i class="fas fa-star"></i>
+              <i class="fas fa-star"></i><i class="fas fa-star"></i>
+              <i class="fas fa-star-half-alt"></i>
+              <span class="text-white ms-1">{{ course.rating }}</span>
+            </div>
+            <p class="mt-2" style="color:#64748b; font-size:0.9rem;">{{ course.description|truncatechars:80 }}</p>
+            <a href="{% url 'register' %}" class="btn-enroll">
+              <i class="fas fa-play me-2"></i>Start Learning
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+      <div style="font-size:4rem;">&#x1F4DA;</div>
+      <p class="text-muted mt-3">Courses coming soon! Register to get notified.</p>
+    </div>
+    {% endif %}
+    <div class="text-center mt-5">
+      <a href="{% url 'register' %}" class="btn-primary-custom">
+        <i class="fas fa-th-large me-2"></i>View All Courses
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-title">Ready to Start Learning?</div>
+    <p class="cta-subtitle">Join thousands of learners and take your skills to the next level today.</p>
+    <a href="{% url 'register' %}" class="btn-cta">
+      <i class="fas fa-rocket me-2"></i>Get Started for Free
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="row g-4 mb-4">
+      <div class="col-md-4">
+        <div class="footer-brand mb-2"><i class="fas fa-graduation-cap me-2"></i>CourseAI</div>
+        <p class="footer-text">AI-powered course recommendation platform helping learners find the right courses.</p>
+      </div>
+      <div class="col-md-2">
+        <div class="text-white fw-bold mb-3">Platform</div>
+        <div class="d-flex flex-column gap-2">
+          <a href="{% url 'register' %}" class="footer-link">Register</a>
+          <a href="{% url 'login' %}" class="footer-link">Login</a>
+          <a href="{% url 'blog_list' %}" class="footer-link">Blog</a>
+        </div>
+      </div>
+      <div class="col-md-2">
+        <div class="text-white fw-bold mb-3">Support</div>
+        <div class="d-flex flex-column gap-2">
+          <a href="{% url 'contact' %}" class="footer-link">Contact</a>
+          <a href="{% url 'newsletter' %}" class="footer-link">Newsletter</a>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="text-white fw-bold mb-3">Tech Stack</div>
+        <p class="footer-text">AI-Powered | Machine Learning | Django | Python</p>
+        <div class="d-flex gap-3 mt-2">
+          <i class="fab fa-python" style="font-size:1.5rem; color:#4f46e5;"></i>
+          <i class="fas fa-database" style="font-size:1.5rem; color:#06b6d4;"></i>
+          <i class="fas fa-robot" style="font-size:1.5rem; color:#7c3aed;"></i>
+          <i class="fab fa-github" style="font-size:1.5rem; color:#64748b;"></i>
+        </div>
+      </div>
+    </div>
+    <hr style="border-color: rgba(99,102,241,0.2);">
+    <div class="text-center footer-text">&copy; 2026 CourseAI. Built with Python, Django & AI.</div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

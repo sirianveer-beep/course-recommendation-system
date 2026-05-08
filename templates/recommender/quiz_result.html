@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 text-center">
+      <div class="card border-0 shadow-lg rounded-4 p-5">
+
+        {% if passed %}
+        <div style="font-size:5rem;">&#x1F3C6;</div>
+        <h2 class="fw-bold text-success mt-3">Congratulations!</h2>
+        <p class="text-muted">You passed the quiz!</p>
+        {% else %}
+        <div style="font-size:5rem;">&#x1F4AA;</div>
+        <h2 class="fw-bold text-warning mt-3">Keep Trying!</h2>
+        <p class="text-muted">You didn't pass this time. Try again!</p>
+        {% endif %}
+
+        <div class="row g-3 my-3">
+          <div class="col-4">
+            <div class="p-3 rounded-3" style="background:#f0f9ff;">
+              <div class="fw-bold fs-4 text-primary">{{ score }}%</div>
+              <small class="text-muted">Your Score</small>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-3 rounded-3" style="background:#f0fff4;">
+              <div class="fw-bold fs-4 text-success">{{ correct }}</div>
+              <small class="text-muted">Correct</small>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-3 rounded-3" style="background:#fff5f5;">
+              <div class="fw-bold fs-4 text-danger">{{ total|add:"-"|add:correct }}</div>
+              <small class="text-muted">Wrong</small>
+            </div>
+          </div>
+        </div>
+
+        <p class="text-muted small">Pass score required: {{ pass_score }}%</p>
+
+        <div class="d-flex gap-3 justify-content-center mt-3">
+          <a href="{% url 'take_quiz' course.id %}"
+             class="btn btn-outline-primary rounded-pill">
+            <i class="fas fa-redo me-1"></i>Try Again
+          </a>
+          <a href="{% url 'my_progress' %}"
+             class="btn btn-primary rounded-pill text-white"
+             style="background: linear-gradient(135deg, #4f46e5, #7c3aed); border:none;">
+            <i class="fas fa-chart-line me-1"></i>My Progress
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

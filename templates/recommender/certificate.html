@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center mt-4">
+  <div class="col-md-8">
+    <div class="card shadow-lg border-warning" style="border-width:4px !important;">
+      <div class="card-body text-center p-5"
+           style="background: linear-gradient(135deg, #fff9e6, #ffffff);">
+        <h1 class="text-warning">🏆</h1>
+        <h2 class="text-warning fw-bold">Certificate of Completion</h2>
+        <p class="text-muted fs-5">This is to certify that</p>
+        <h3 class="fw-bold text-primary">{{ user.get_full_name|default:user.username }}</h3>
+        <p class="text-muted fs-5">has successfully completed</p>
+        <h4 class="fw-bold">{{ course.title }}</h4>
+        <span class="badge bg-info fs-6 mb-3">{{ course.category }}</span><br>
+        <p class="text-muted">Completed on: <strong>{{ completed_at|date:"d F Y" }}</strong></p>
+        <hr>
+        <p class="text-muted small">Issued by <strong>CourseAI</strong> — Powered by Machine Learning</p>
+        <button onclick="window.print()" class="btn btn-warning mt-2">🖨️ Print Certificate</button>
+        <a href="{% url 'my_progress' %}" class="btn btn-outline-secondary mt-2 ms-2">← Back</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card shadow mt-4">
+      <div class="card-body p-5 text-center">
+        <h2>📰 Weekly Newsletter</h2>
+        <p class="text-muted">Get weekly course recommendations, tips, and learning resources delivered to your inbox!</p>
+
+        {% if success %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+          ✅ You're subscribed! Check your inbox every week for learning tips.
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endif %}
+
+        {% if error %}
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+          {{ error }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endif %}
+
+        <form method="post" class="text-start">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label">Your Name</label>
+            <input type="text" name="name" class="form-control" placeholder="John Doe">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Email Address</label>
+            <input type="email" name="email" class="form-control" placeholder="john@example.com" required>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">
+            📧 Subscribe to Newsletter
+          </button>
+        </form>
+
+        <hr class="my-4">
+        <h6>What you'll get every week:</h6>
+        <ul class="list-unstyled text-muted text-start">
+          <li>📚 Top course recommendations</li>
+          <li>💡 Learning tips and tricks</li>
+          <li>🏆 Leaderboard highlights</li>
+          <li>📝 New blog posts and announcements</li>
+        </ul>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

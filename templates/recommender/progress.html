@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>🏆 My Learning Progress</h2>
+
+<!-- Streak Card -->
+{% with streak=request.user.learningstreak %}
+{% if streak %}
+<div class="card shadow-sm mb-4 border-0" style="border-radius:16px;
+     background:linear-gradient(135deg,#f093fb,#f5576c);color:white;">
+  <div class="card-body p-4">
+    <div class="row align-items-center">
+      <div class="col-auto">
+        <div style="font-size:3rem;">🔥</div>
+      </div>
+      <div class="col">
+        <h3 class="fw-bold mb-0">{{ streak.current_streak }} Day Streak!</h3>
+        <p class="mb-0 opacity-75">
+          Longest: {{ streak.longest_streak }} days |
+          Keep learning every day!
+        </p>
+      </div>
+      <div class="col-auto">
+        {% if streak.current_streak >= 7 %}
+        <span class="badge bg-warning text-dark fs-6 p-2">🏆 Week Warrior</span>
+        {% elif streak.current_streak >= 3 %}
+        <span class="badge bg-light text-dark fs-6 p-2">⭐ On Fire</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endwith %}
+<p class="text-muted">{{ completed|length }} of {{ progress_data|length }} courses completed</p>
+
+{% if completed %}
+<div class="alert alert-success">
+  🎉 Congratulations! You completed {{ completed|length }} course(s)!
+</div>
+
+<!-- Certificates Section -->
+<div class="card shadow mb-4" id="certificates">
+  <div class="card-header bg-warning">
+    <h5 class="mb-0">🏅 Your Certificates</h5>
+  </div>
+  <div class="card-body">
+    <div class="row">
+      {% for item in completed %}
+      <div class="col-md-4 mb-3">
+        <div class="card border-warning shadow-sm text-center p-3">
+          <div class="fs-1">🏆</div>
+          <h6 class="fw-bold mt-2">{{ item.course.title }}</h6>
+          <span class="badge bg-info mb-2">{{ item.course.category }}</span>
+          <p class="text-muted small">
+            Completed: {{ item.progress.completed_at|date:"d M Y" }}
+          </p>
+          <a href="{% url 'certificate' item.course.id %}"
+             class="btn btn-warning btn-sm fw-bold">
+            🏆 View Certificate
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Progress Section -->
+<h4 class="mt-3">📚 All Enrolled Courses</h4>
+<div class="row">
+{% for item in progress_data %}
+<div class="col-md-6 mb-3">
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div>
+          <h5 class="mb-1">{{ item.course.title }}</h5>
+          <span class="badge bg-info">{{ item.course.category }}</span>
+          <span class="badge bg-secondary">{{ item.course.level }}</span>
+        </div>
+        {% if item.progress.completed %}
+        <span class="badge bg-success p-2">✅ Done</span>
+        {% endif %}
+      </div>
+
+      <div class="d-flex justify-content-between mb-1">
+        <small>Progress</small>
+        <small><strong>{{ item.progress.progress }}%</strong></small>
+      </div>
+      <div class="progress mb-3" style="height:12px;">
+        <div class="progress-bar
+          {% if item.progress.completed %}bg-success
+          {% elif item.progress.progress >= 50 %}bg-info
+          {% else %}bg-warning{% endif %}"
+          style="width:{{ item.progress.progress }}%">
+        </div>
+      </div>
+
+      {% if item.progress.completed %}
+        <a href="{% url 'certificate' item.course.id %}"
+           class="btn btn-warning btn-sm me-2">
+          🏆 Get Certificate
+        </a>
+        <a href="{% url 'take_quiz' item.course.id %}"
+           class="btn btn-outline-primary btn-sm">
+          📝 Take Quiz
+        </a>
+      {% else %}
+        <form method="post" action="{% url 'update_progress' item.course.id %}">
+          {% csrf_token %}
+          <div class="d-flex gap-2 align-items-center">
+            <input type="range" name="progress" min="0" max="100"
+                   value="{{ item.progress.progress }}" class="form-range"
+                   oninput="this.nextElementSibling.textContent = this.value + '%'">
+            <span class="text-nowrap fw-bold" style="min-width:40px;">
+              {{ item.progress.progress }}%
+            </span>
+            <button type="submit" class="btn btn-primary btn-sm">Save</button>
+          </div>
+        </form>
+        <div class="mt-2">
+          <a href="{% url 'take_quiz' item.course.id %}"
+             class="btn btn-outline-secondary btn-sm">
+            📝 Take Quiz
+          </a>
+          <a href="{% url 'course_lessons' item.course.id %}"
+             class="btn btn-outline-info btn-sm ms-1">
+            🎬 Watch Lessons
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% empty %}
+<div class="col-12">
+  <div class="alert alert-info">
+    You haven't enrolled in any courses yet.
+    <a href="{% url 'all_courses' %}">Browse Courses</a>
+  </div>
+</div>
+{% endfor %}
+</div>
+{% endblock %}

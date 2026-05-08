@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>📊 Your Learning Analytics</h2>
+
+<div class="row mt-3 mb-4">
+  <div class="col-md-3 col-6 mb-3">
+    <div class="card text-white bg-primary shadow text-center p-3">
+      <h3>{{ total_enrolled }}</h3><p class="mb-0">Enrolled</p>
+    </div>
+  </div>
+  <div class="col-md-3 col-6 mb-3">
+    <div class="card text-white bg-success shadow text-center p-3">
+      <h3>{{ completed }}</h3><p class="mb-0">Completed</p>
+    </div>
+  </div>
+  <div class="col-md-3 col-6 mb-3">
+    <div class="card text-white bg-warning shadow text-center p-3">
+      <h3>{{ in_progress }}</h3><p class="mb-0">In Progress</p>
+    </div>
+  </div>
+  <div class="col-md-3 col-6 mb-3">
+    <div class="card text-white bg-info shadow text-center p-3">
+      <h3>{{ avg_progress }}%</h3><p class="mb-0">Avg Progress</p>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-6 mb-4">
+    <div class="card shadow p-3">
+      <h5>📂 Courses by Category</h5>
+      <canvas id="catChart"></canvas>
+    </div>
+  </div>
+  <div class="col-md-6 mb-4">
+    <div class="card shadow p-3">
+      <h5>📈 Completion Overview</h5>
+      <canvas id="statusChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow p-3 mb-4">
+  <h5>🌟 Reviews Given: <strong>{{ reviews_given }}</strong></h5>
+  <p class="text-muted">You've reviewed {{ reviews_given }} course(s). Keep sharing your feedback!</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const catLabels = [{% for c in cat_data %}"{{ c.course__category__name }}",{% endfor %}];
+const catCounts = [{% for c in cat_data %}{{ c.count }},{% endfor %}];
+new Chart(document.getElementById('catChart'), {
+  type: 'doughnut',
+  data: {
+    labels: catLabels,
+    datasets: [{ data: catCounts,
+      backgroundColor: ['#FF6384','#36A2EB','#FFCE56','#4BC0C0','#9966FF'] }]
+  }
+});
+
+new Chart(document.getElementById('statusChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Completed', 'In Progress', 'Not Started'],
+    datasets: [{
+      data: [{{ completed }}, {{ in_progress }}, {{ total_enrolled }} - {{ completed }} - {{ in_progress }}],
+      backgroundColor: ['#28a745','#ffc107','#6c757d'],
+      borderRadius: 6
+    }]
+  },
+  options: { responsive: true, plugins: { legend: { display: false } } }
+});
+</script>
+{% endblock %}

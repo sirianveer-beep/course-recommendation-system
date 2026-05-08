@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card shadow mt-5">
+      <div class="card-body p-4">
+        <h3 class="text-center mb-4">📝 Create Account</h3>
+
+        <!-- Role Selection -->
+        <div class="mb-4">
+          <label class="form-label fw-bold">I want to join as:</label>
+          <div class="d-flex gap-3">
+            <div class="form-check border rounded p-3 flex-fill text-center" id="studentCard"
+                 onclick="selectRole('student')" style="cursor:pointer;">
+              <input class="form-check-input" type="radio" name="role"
+                     id="studentRole" value="student" checked>
+              <label class="form-check-label d-block" for="studentRole">
+                <div class="fs-2">👨‍🎓</div>
+                <strong>Student</strong>
+                <div class="text-muted small">Learn & grow</div>
+              </label>
+            </div>
+            <div class="form-check border rounded p-3 flex-fill text-center" id="teacherCard"
+                 onclick="selectRole('teacher')" style="cursor:pointer;">
+              <input class="form-check-input" type="radio" name="role"
+                     id="teacherRole" value="teacher">
+              <label class="form-check-label d-block" for="teacherRole">
+                <div class="fs-2">👨‍🏫</div>
+                <strong>Teacher</strong>
+                <div class="text-muted small">Create & teach</div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="role" id="roleInput" value="student">
+          {% for field in form %}
+          <div class="mb-3">
+            <label class="form-label">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+            <div class="text-muted small">{{ field.help_text }}</div>
+            {% endif %}
+            {% if field.errors %}
+            <div class="text-danger small">{{ field.errors }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-success w-100">Create Account</button>
+        </form>
+        <p class="text-center mt-3">
+          Already have an account? <a href="{% url 'login' %}">Login</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+function selectRole(role) {
+  document.getElementById('roleInput').value = role;
+  document.getElementById('studentCard').classList.toggle('border-primary', role === 'student');
+  document.getElementById('teacherCard').classList.toggle('border-primary', role === 'teacher');
+  document.getElementById('studentRole').checked = role === 'student';
+  document.getElementById('teacherRole').checked = role === 'teacher';
+}
+selectRole('student');
+</script>
+{% endblock %}

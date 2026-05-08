@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en" id="html-root">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CourseAI</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color:     #f8f9fa;
+      --card-bg:      #ffffff;
+      --text-color:   #212529;
+      --text-muted:   #6c757d;
+      --navbar-bg:    #0d6efd;
+      --border-color: #dee2e6;
+      --input-bg:     #ffffff;
+      --input-text:   #212529;
+      --footer-bg:    #ffffff;
+    }
+    [data-theme="dark"] {
+      --bg-color:     #121212;
+      --card-bg:      #1e1e1e;
+      --text-color:   #e0e0e0;
+      --text-muted:   #aaaaaa;
+      --navbar-bg:    #1a1a2e;
+      --border-color: #333333;
+      --input-bg:     #2a2a2a;
+      --input-text:   #e0e0e0;
+      --footer-bg:    #1a1a1a;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      transition: background-color 0.3s, color 0.3s;
+      padding-top: 60px;
+    }
+
+    .navbar {
+      background-color: var(--navbar-bg) !important;
+      height: 60px;
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1030;
+      padding: 0 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+
+    .navbar.admin-navbar {
+      background: linear-gradient(90deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%) !important;
+      border-bottom: 2px solid #dc3545;
+    }
+
+    .navbar.teacher-navbar {
+      background: linear-gradient(90deg, #0a3d20 0%, #155724 60%, #1e7e34 100%) !important;
+      border-bottom: 2px solid #28a745;
+    }
+
+    .navbar-brand {
+      font-weight: 800;
+      font-size: 1.4rem;
+      letter-spacing: -0.5px;
+      color: white !important;
+    }
+
+    .nav-link-custom {
+      color: rgba(255,255,255,0.85) !important;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-link-custom:hover {
+      color: white !important;
+      background: rgba(255,255,255,0.15);
+    }
+
+    .nav-dropdown .dropdown-toggle {
+      color: rgba(255,255,255,0.85);
+      font-size: 0.85rem;
+      font-weight: 500;
+      background: none;
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 8px;
+      padding: 5px 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-dropdown .dropdown-toggle:hover {
+      background: rgba(255,255,255,0.15);
+      color: white;
+    }
+
+    .dropdown-menu {
+      background-color: var(--card-bg);
+      border-color: var(--border-color);
+      border-radius: 12px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+      padding: 8px;
+      min-width: 220px;
+    }
+
+    .dropdown-item {
+      color: var(--text-color);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s;
+    }
+
+    .dropdown-item:hover {
+      background: rgba(13,110,253,0.1);
+      color: #0d6efd;
+    }
+
+    .dropdown-divider { border-color: var(--border-color); }
+
+    .nav-search { position: relative; }
+
+    .nav-search input {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: white;
+      border-radius: 20px;
+      padding: 4px 12px 4px 32px;
+      font-size: 0.85rem;
+      width: 180px;
+      transition: all 0.3s;
+    }
+
+    .nav-search input::placeholder { color: rgba(255,255,255,0.6); }
+
+    .nav-search input:focus {
+      outline: none;
+      background: rgba(255,255,255,0.25);
+      width: 220px;
+      color: white;
+    }
+
+    .nav-search .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgba(255,255,255,0.7);
+      font-size: 0.8rem;
+    }
+
+    .search-results {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      display: none;
+      z-index: 9999;
+      overflow: hidden;
+    }
+
+    .search-results a {
+      display: block;
+      padding: 8px 12px;
+      text-decoration: none;
+      color: var(--text-color);
+      font-size: 0.85rem;
+      transition: background 0.15s;
+    }
+
+    .search-results a:hover { background: rgba(13,110,253,0.08); }
+
+    .bell-btn {
+      position: relative;
+      background: none;
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 8px;
+      color: white;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+
+    .bell-btn:hover { background: rgba(255,255,255,0.15); color: white; }
+
+    .bell-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: #dc3545;
+      color: white;
+      border-radius: 50%;
+      width: 16px;
+      height: 16px;
+      font-size: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .admin-badge {
+      background: #dc3545;
+      color: white;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .teacher-badge {
+      background: #28a745;
+      color: white;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    #darkModeToggle {
+      background: none;
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 8px;
+      color: white;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.2s;
+    }
+
+    #darkModeToggle:hover { background: rgba(255,255,255,0.15); }
+
+    .card {
+      background-color: var(--card-bg);
+      border-color: var(--border-color);
+      border-radius: 12px;
+      color: var(--text-color);
+      transition: background-color 0.3s;
+    }
+
+    .card-body, .card-footer, .card-header {
+      background-color: var(--card-bg);
+      color: var(--text-color);
+    }
+
+    .text-muted { color: var(--text-muted) !important; }
+
+    .form-control, .form-select {
+      background-color: var(--input-bg);
+      color: var(--input-text);
+      border-color: var(--border-color);
+    }
+
+    .form-control:focus, .form-select:focus {
+      background-color: var(--input-bg);
+      color: var(--input-text);
+    }
+
+    .list-group-item {
+      background-color: var(--card-bg);
+      color: var(--text-color);
+      border-color: var(--border-color);
+    }
+
+    .table { color: var(--text-color); }
+
+    footer {
+      background-color: var(--footer-bg) !important;
+      border-color: var(--border-color) !important;
+    }
+
+    .progress-bar { transition: width 0.4s ease; }
+
+    [data-theme="dark"] .alert-info    { background-color:#1a3a4a;border-color:#1a3a4a;color:#90caf9; }
+    [data-theme="dark"] .alert-success { background-color:#1a3a2a;border-color:#1a3a2a;color:#a5d6a7; }
+    [data-theme="dark"] .alert-warning { background-color:#3a2a1a;border-color:#3a2a1a;color:#ffcc80; }
+    [data-theme="dark"] .bg-light      { background-color:#2a2a2a !important; }
+    [data-theme="dark"] .dropdown-menu { background-color:#2a2a2a; }
+    [data-theme="dark"] .dropdown-item { color:#e0e0e0; }
+    [data-theme="dark"] .dropdown-item:hover { background:rgba(255,255,255,0.1);color:white; }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-dark d-flex align-items-center {% if user.is_staff %}admin-navbar{% elif user.is_authenticated and user.userprofile.is_teacher %}teacher-navbar{% endif %}">
+
+  <a class="navbar-brand me-3" href="/">📚 CourseAI</a>
+
+  {% if user.is_authenticated and not user.is_staff and not user.userprofile.is_teacher %}
+  <!-- Search bar only for students -->
+  <div class="nav-search me-2 d-none d-lg-block">
+    <i class="bi bi-search search-icon"></i>
+    <input type="text" id="globalSearch" placeholder="Search courses...">
+    <div class="search-results" id="searchResults"></div>
+  </div>
+  {% endif %}
+
+  <div class="d-flex align-items-center gap-2 ms-auto">
+
+    {% if user.is_authenticated %}
+
+      {% if user.is_staff %}
+      <!-- ========== ADMIN NAVBAR ========== -->
+      <span class="admin-badge">⚙️ Admin</span>
+
+      <a class="nav-link-custom d-none d-lg-flex" href="{% url 'dashboard' %}">
+        <i class="bi bi-speedometer2"></i> Dashboard
+      </a>
+      <a class="nav-link-custom d-none d-lg-flex" href="{% url 'all_courses' %}">
+        <i class="bi bi-book"></i> Courses
+      </a>
+      <a class="nav-link-custom d-none d-lg-flex" href="/admin/">
+        <i class="bi bi-shield-lock"></i> Django Admin
+      </a>
+
+      <!-- Admin More Dropdown -->
+      <div class="nav-dropdown dropdown d-none d-lg-block">
+        <button class="dropdown-toggle" data-bs-toggle="dropdown">
+          <i class="bi bi-grid"></i> Manage
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li>
+            <span style="font-size:0.75rem;color:var(--text-muted);
+                         padding:4px 12px;display:block;font-weight:600;
+                         text-transform:uppercase;letter-spacing:0.5px;">
+              Content
+            </span>
+          </li>
+          <li><a class="dropdown-item" href="/admin/courses/course/add/">
+            <i class="bi bi-plus-circle text-success"></i> Add Course
+          </a></li>
+          <li><a class="dropdown-item" href="/admin/courses/course/">
+            <i class="bi bi-book text-primary"></i> Manage Courses
+          </a></li>
+          <li><a class="dropdown-item" href="/admin/courses/blogpost/add/">
+            <i class="bi bi-file-earmark-plus text-info"></i> Add Blog Post
+          </a></li>
+          <li><a class="dropdown-item" href="{% url 'blog_list' %}">
+            <i class="bi bi-newspaper text-info"></i> View Blog
+          </a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li>
+            <span style="font-size:0.75rem;color:var(--text-muted);
+                         padding:4px 12px;display:block;font-weight:600;
+                         text-transform:uppercase;letter-spacing:0.5px;">
+              Users
+            </span>
+          </li>
+          <li><a class="dropdown-item" href="/admin/auth/user/">
+            <i class="bi bi-people text-warning"></i> Manage Users
+          </a></li>
+          <li><a class="dropdown-item" href="{% url 'leaderboard' %}">
+            <i class="bi bi-trophy text-warning"></i> Leaderboard
+          </a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li>
+            <span style="font-size:0.75rem;color:var(--text-muted);
+                         padding:4px 12px;display:block;font-weight:600;
+                         text-transform:uppercase;letter-spacing:0.5px;">
+              Communication
+            </span>
+          </li>
+          <li><a class="dropdown-item" href="{% url 'newsletter' %}">
+            <i class="bi bi-envelope text-primary"></i> Newsletter
+          </a></li>
+          <li><a class="dropdown-item" href="{% url 'contact' %}">
+            <i class="bi bi-chat-dots text-secondary"></i> Contact Messages
+          </a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li>
+            <span style="font-size:0.75rem;color:var(--text-muted);
+                         padding:4px 12px;display:block;font-weight:600;
+                         text-transform:uppercase;letter-spacing:0.5px;">
+              Profile
+            </span>
+          </li>
+          <li><a class="dropdown-item" href="{% url 'admin_profile' %}">
+            <i class="bi bi-person-gear text-danger"></i> Admin Profile
+          </a></li>
+        </ul>
+      </div>
+
+      {% elif user.userprofile.is_teacher %}
+      <!-- ========== TEACHER NAVBAR ========== -->
+      <span class="teacher-badge">👨‍🏫 Teacher</span>
+
+      <a class="nav-link-custom d-none d-lg-flex" href="{% url 'teacher_dashboard' %}">
+        <i class="bi bi-speedometer2"></i> Dashboard
+      </a>
+      <a class="nav-link-custom d-none d-lg-flex" href="{% url 'all_courses' %}">
+        <i class="bi bi-book"></i> Courses
+      </a>
+      <a class="nav-link-custom d-none d-lg-flex" href="{% url 'ai_course_generator' %}">
+        <i class="bi bi-robot"></i> AI Generator
+      </a>
+
+      <!-- Teacher More Dropdown -->
+      <div class="nav-dropdown dropdown d-none d-lg-block">
+        <button class="dropdown-toggle" data-bs-toggle="dropdown">
+          <i class="bi bi-grid"></i> More
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li>
+            <span style="font-size:0.75rem;color:var(--text-muted);
+                         padding:4px 12px;display:block;font-weight:600;
+                         text-transform:uppercase;letter-spacing:0.5px;">
+              Teaching Tools
+            </span>
+          </li>
+          <li><a class="dropdown-item" href="{% url 'user_analytics' %}">
+            <i class="bi bi-graph-up text-info"></i> Analytics
+          </a></li>
+          <li><a class="dropdown-item" href="{% url 'blog_list' %}">
+            <i class="bi bi-newspaper text-info"></i> Blog
+          </a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item" href="{% url 'contact' %}">
+            <i class="bi bi-chat-dots text-secondary"></i> Contact
+          </a></li>
+        </ul>
+      </div>
+
+      {% else %}
+      <!-- ========== STUDENT NAVBAR ========== -->
+      <a class="nav-link-custom d-none d-lg-flex" href="{% url 'recommend' %}">
+        <i class="bi bi-house"></i> Home
+      </a>
+      <a class="nav-link-custom d-none d-lg-flex" href="{% url 'all_courses' %}">
+        <i class="bi bi-book"></i> Courses
+      </a>
+      <a class="nav-link-custom d-none d-lg-flex" href="{% url 'my_progress' %}">
+        <i class="bi bi-bar-chart"></i> Progress
+      </a>
+
+      <!-- Student More Dropdown -->
+      <div class="nav-dropdown dropdown d-none d-lg-block">
+        <button class="dropdown-toggle" data-bs-toggle="dropdown">
+          <i class="bi bi-grid"></i> More
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li>
+            <span style="font-size:0.75rem;color:var(--text-muted);
+                         padding:4px 12px;display:block;font-weight:600;
+                         text-transform:uppercase;letter-spacing:0.5px;">
+              Learning
+            </span>
+          </li>
+          <li><a class="dropdown-item" href="{% url 'user_analytics' %}">
+            <i class="bi bi-graph-up text-primary"></i> Analytics
+          </a></li>
+          <li><a class="dropdown-item" href="{% url 'chatbot' %}">
+            <i class="bi bi-robot text-success"></i> AI Chatbot
+          </a></li>
+          <li><a class="dropdown-item" href="{% url 'leaderboard' %}">
+            <i class="bi bi-trophy text-warning"></i> Leaderboard
+          </a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li>
+            <span style="font-size:0.75rem;color:var(--text-muted);
+                         padding:4px 12px;display:block;font-weight:600;
+                         text-transform:uppercase;letter-spacing:0.5px;">
+              Community
+            </span>
+          </li>
+          <li><a class="dropdown-item" href="{% url 'blog_list' %}">
+            <i class="bi bi-newspaper text-info"></i> Blog
+          </a></li>
+          <li><a class="dropdown-item" href="{% url 'newsletter' %}">
+            <i class="bi bi-envelope text-primary"></i> Newsletter
+          </a></li>
+          <li><a class="dropdown-item" href="{% url 'contact' %}">
+            <i class="bi bi-chat-dots text-secondary"></i> Contact
+          </a></li>
+        </ul>
+      </div>
+
+      <!-- Notification Bell (students only) -->
+      <a href="{% url 'notifications' %}" class="bell-btn">
+        <i class="bi bi-bell"></i>
+        {% with unread=request.user.notification_set.all %}
+          {% if unread %}<span class="bell-badge">!</span>{% endif %}
+        {% endwith %}
+      </a>
+
+      {% endif %}
+
+      <!-- ===== USER DROPDOWN (all users) ===== -->
+      <div class="nav-dropdown dropdown">
+        <button class="dropdown-toggle" data-bs-toggle="dropdown">
+          <i class="bi bi-person-circle"></i>
+          {{ user.username|truncatechars:10 }}
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <!-- User Info -->
+          <li>
+            <div class="px-3 py-2 d-flex align-items-center gap-2">
+              <div style="width:36px;height:36px;border-radius:50%;
+                          background:{% if user.is_staff %}linear-gradient(135deg,#dc3545,#c82333){% elif user.userprofile.is_teacher %}linear-gradient(135deg,#28a745,#1e7e34){% else %}linear-gradient(135deg,#667eea,#764ba2){% endif %};
+                          display:flex;align-items:center;justify-content:center;
+                          color:white;font-weight:bold;font-size:1rem;">
+                {{ user.username|first|upper }}
+              </div>
+              <div>
+                <strong style="color:var(--text-color);font-size:0.9rem;">
+                  {{ user.username }}
+                </strong><br>
+                <small class="text-muted">
+                  {% if user.is_staff %}
+                    🔴 Administrator
+                  {% elif user.userprofile.is_teacher %}
+                    👨‍🏫 Teacher
+                  {% else %}
+                    👨‍🎓 Student
+                  {% endif %}
+                </small>
+              </div>
+            </div>
+          </li>
+          <li><hr class="dropdown-divider"></li>
+
+          {% if user.is_staff %}
+          <!-- ── ADMIN DROPDOWN ── -->
+          <li>
+            <span style="font-size:0.72rem;color:var(--text-muted);
+                         padding:4px 12px;display:block;font-weight:600;
+                         text-transform:uppercase;letter-spacing:0.5px;">
+              Admin Tools
+            </span>
+          </li>
+          <li><a class="dropdown-item" href="{% url 'dashboard' %}">
+            <i class="bi bi-speedometer2 text-danger"></i> Admin Dashboard
+          </a></li>
+          <li><a class="dropdown-item" href="/admin/">
+            <i class="bi bi-shield-lock text-danger"></i> Django Admin
+          </a></li>
+          <li><a class="dropdown-item" href="/admin/auth/user/">
+            <i class="bi bi-people text-warning"></i> Manage Users
+          </a></li>
+          <li><a class="dropdown-item" href="/admin/courses/course/">
+            <i class="bi bi-book text-primary"></i> Manage Courses
+          </a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item" href="{% url 'password_reset' %}">
+            <i class="bi bi-key text-secondary"></i> Reset Password
+          </a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item text-danger" href="{% url 'logout' %}">
+            <i class="bi bi-box-arrow-right"></i> Logout
+          </a></li>
+
+          {% elif user.userprofile.is_teacher %}
+          <!-- ── TEACHER DROPDOWN ── -->
+          <li>
+            <span style="font-size:0.72rem;color:var(--text-muted);
+                         padding:4px 12px;display:block;font-weight:600;
+                         text-transform:uppercase;letter-spacing:0.5px;">
+              My Teaching
+            </span>
+          </li>
+          <li><a class="dropdown-item" href="{% url 'edit_profile' %}">
+            <i class="bi bi-person text-primary"></i> My Profile
+          </a></li>
+          <li><a class="dropdown-item" href="{% url 'teacher_dashboard' %}">
+            <i class="bi bi-speedometer2 text-warning"></i> Teacher Dashboard
+          </a></li>
+          <li><a class="dropdown-item" href="{% url 'ai_course_generator' %}">
+            <i class="bi bi-robot text-success"></i> AI Course Generator
+          </a></li>
+          <li><a class="dropdown-item" href="{% url 'user_analytics' %}">
+            <i class="bi bi-graph-up text-info"></i> Analytics
+          </a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li>
+            <span style="font-size:0.72rem;color:var(--text-muted);
+                         padding:4px 12px;display:block;font-weight:600;
+                         text-transform:uppercase;letter-spacing:0.5px;">
+              Account
+            </span>
+          </li>
+          <li><a class="dropdown-item" href="{% url 'password_reset' %}">
+            <i class="bi bi-key text-secondary"></i> Reset Password
+          </a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item text-danger" href="{% url 'logout' %}">
+            <i class="bi bi-box-arrow-right"></i> Logout
+          </a></li>
+
+          {% else %}
+          <!-- ── STUDENT DROPDOWN ── -->
+          <li>
+            <span style="font-size:0.72rem;color:var(--text-muted);
+                         padding:4px 12px;display:block;font-weight:600;
+                         text-transform:uppercase;letter-spacing:0.5px;">
+              My Learning
+            </span>
+          </li>
+          <li><a class="dropdown-item" href="{% url 'edit_profile' %}">
+            <i class="bi bi-person text-primary"></i> My Profile
+          </a></li>
+          <li><a class="dropdown-item" href="{% url 'my_progress' %}">
+            <i class="bi bi-bar-chart text-success"></i> My Progress
+          </a></li>
+          <li><a class="dropdown-item" href="{% url 'my_progress' %}#certificates">
+            <i class="bi bi-award text-warning"></i> My Certificates
+          </a></li>
+          <li><a class="dropdown-item" href="{% url 'user_analytics' %}">
+            <i class="bi bi-graph-up text-info"></i> My Analytics
+          </a></li>
+          <li><a class="dropdown-item" href="{% url 'leaderboard' %}">
+            <i class="bi bi-trophy text-warning"></i> Leaderboard
+          </a></li>
+          <li><a class="dropdown-item" href="{% url 'wishlist' %}">
+            <i class="bi bi-bookmark-heart text-warning"></i> My Wishlist
+          </a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li>
+            <span style="font-size:0.72rem;color:var(--text-muted);
+                         padding:4px 12px;display:block;font-weight:600;
+                         text-transform:uppercase;letter-spacing:0.5px;">
+              Account
+            </span>
+          </li>
+          <li><a class="dropdown-item" href="{% url 'password_reset' %}">
+            <i class="bi bi-key text-secondary"></i> Reset Password
+          </a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item text-danger" href="{% url 'logout' %}">
+            <i class="bi bi-box-arrow-right"></i> Logout
+          </a></li>
+          {% endif %}
+
+        </ul>
+      </div>
+
+    {% else %}
+
+      <a class="nav-link-custom" href="{% url 'blog_list' %}">
+        <i class="bi bi-newspaper"></i> Blog
+      </a>
+      <a class="nav-link-custom" href="{% url 'leaderboard' %}">
+        <i class="bi bi-trophy"></i> Leaderboard
+      </a>
+      <a class="nav-link-custom" href="{% url 'contact' %}">
+        <i class="bi bi-chat-dots"></i> Contact
+      </a>
+      <a href="{% url 'login' %}"
+         style="background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.4);
+                color:white;border-radius:8px;padding:5px 14px;text-decoration:none;
+                font-size:0.85rem;font-weight:500;">
+        Login
+      </a>
+      <a href="{% url 'register' %}"
+         style="background:#ffc107;color:#000;border-radius:8px;padding:5px 14px;
+                text-decoration:none;font-size:0.85rem;font-weight:700;">
+        Get Started
+      </a>
+
+    {% endif %}
+
+    <!-- Dark Mode Toggle -->
+    <button id="darkModeToggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">
+      🌙
+    </button>
+
+  </div>
+
+  <!-- Mobile Toggle -->
+  <button class="navbar-toggler d-lg-none ms-2" type="button"
+          data-bs-toggle="collapse" data-bs-target="#mobileMenu">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="collapse d-lg-none" id="mobileMenu"
+     style="position:fixed;top:60px;left:0;right:0;z-index:1029;
+            background:var(--navbar-bg);padding:12px 16px;
+            max-height:80vh;overflow-y:auto;">
+
+  {% if user.is_authenticated %}
+  <div class="d-flex flex-column gap-1">
+
+    {% if user.is_staff %}
+    <!-- Admin mobile menu -->
+    <span style="color:rgba(255,255,255,0.5);font-size:0.7rem;font-weight:700;
+                 text-transform:uppercase;padding:4px 0;">Admin</span>
+    <a class="nav-link-custom" href="{% url 'dashboard' %}">📊 Admin Dashboard</a>
+    <a class="nav-link-custom" href="/admin/">🔒 Django Admin</a>
+    <a class="nav-link-custom" href="/admin/auth/user/">👥 Manage Users</a>
+    <a class="nav-link-custom" href="{% url 'all_courses' %}">📖 Manage Courses</a>
+    <a class="nav-link-custom" href="{% url 'blog_list' %}">📝 Blog</a>
+    <a class="nav-link-custom" href="{% url 'leaderboard' %}">🥇 Leaderboard</a>
+    <a class="nav-link-custom" href="{% url 'newsletter' %}">📰 Newsletter</a>
+    <a class="nav-link-custom" href="{% url 'contact' %}">📬 Contact Messages</a>
+
+    {% elif user.userprofile.is_teacher %}
+    <!-- Teacher mobile menu -->
+    <span style="color:rgba(255,255,255,0.5);font-size:0.7rem;font-weight:700;
+                 text-transform:uppercase;padding:4px 0;">Teacher</span>
+    <a class="nav-link-custom" href="{% url 'teacher_dashboard' %}">📊 Teacher Dashboard</a>
+    <a class="nav-link-custom" href="{% url 'all_courses' %}">📖 Courses</a>
+    <a class="nav-link-custom" href="{% url 'ai_course_generator' %}">🤖 AI Generator</a>
+    <a class="nav-link-custom" href="{% url 'user_analytics' %}">📈 Analytics</a>
+    <a class="nav-link-custom" href="{% url 'edit_profile' %}">👤 Profile</a>
+    <a class="nav-link-custom" href="{% url 'blog_list' %}">📝 Blog</a>
+    <a class="nav-link-custom" href="{% url 'contact' %}">📬 Contact</a>
+
+    {% else %}
+    <!-- Student mobile menu -->
+    <a class="nav-link-custom" href="{% url 'recommend' %}">🏠 Home</a>
+    <a class="nav-link-custom" href="{% url 'all_courses' %}">📖 Courses</a>
+    <a class="nav-link-custom" href="{% url 'my_progress' %}">📊 Progress</a>
+    <a class="nav-link-custom" href="{% url 'my_progress' %}#certificates">🏆 Certificates</a>
+    <a class="nav-link-custom" href="{% url 'user_analytics' %}">📈 Analytics</a>
+    <a class="nav-link-custom" href="{% url 'chatbot' %}">🤖 AI Chatbot</a>
+    <a class="nav-link-custom" href="{% url 'blog_list' %}">📝 Blog</a>
+    <a class="nav-link-custom" href="{% url 'leaderboard' %}">🥇 Leaderboard</a>
+    <a class="nav-link-custom" href="{% url 'newsletter' %}">📰 Newsletter</a>
+    <a class="nav-link-custom" href="{% url 'notifications' %}">🔔 Notifications</a>
+    <a class="nav-link-custom" href="{% url 'edit_profile' %}">👤 Profile</a>
+    <a class="nav-link-custom" href="{% url 'wishlist' %}">📦 Wishlist</a>
+    <a class="nav-link-custom" href="{% url 'contact' %}">📬 Contact</a>
+    {% endif %}
+
+    <hr style="border-color:rgba(255,255,255,0.2);">
+    <a class="nav-link-custom text-danger" href="{% url 'logout' %}">🚪 Logout</a>
+  </div>
+  {% else %}
+  <div class="d-flex flex-column gap-2">
+    <a class="nav-link-custom" href="{% url 'login' %}">Login</a>
+    <a class="nav-link-custom" href="{% url 'register' %}">Register</a>
+    <a class="nav-link-custom" href="{% url 'blog_list' %}">Blog</a>
+    <a class="nav-link-custom" href="{% url 'leaderboard' %}">Leaderboard</a>
+    <a class="nav-link-custom" href="{% url 'contact' %}">Contact</a>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Flash Messages -->
+<div class="container mt-3">
+  {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+  {% endif %}
+</div>
+
+<!-- Main Content -->
+<div class="container mt-4 mb-5">
+  {% block content %}{% endblock %}
+</div>
+
+<!-- Footer -->
+<footer class="text-center py-4 mt-5 border-top">
+  <div class="container">
+    <p class="mb-2" style="color:var(--text-color);">
+      📚 <strong>CourseAI</strong> — Powered by Machine Learning
+    </p>
+    <div class="d-flex flex-wrap justify-content-center gap-3 mb-2">
+      <a href="{% url 'blog_list' %}"   class="text-muted text-decoration-none small">Blog</a>
+      <a href="{% url 'contact' %}"     class="text-muted text-decoration-none small">Contact</a>
+      <a href="{% url 'leaderboard' %}" class="text-muted text-decoration-none small">Leaderboard</a>
+      <a href="{% url 'newsletter' %}"  class="text-muted text-decoration-none small">Newsletter</a>
+      {% if user.is_authenticated %}
+        {% if user.is_staff %}
+          <a href="{% url 'dashboard' %}" class="text-muted text-decoration-none small">Dashboard</a>
+          <a href="/admin/" class="text-muted text-decoration-none small">Django Admin</a>
+        {% elif user.userprofile.is_teacher %}
+          <a href="{% url 'teacher_dashboard' %}" class="text-muted text-decoration-none small">Dashboard</a>
+          <a href="{% url 'all_courses' %}" class="text-muted text-decoration-none small">Courses</a>
+          <a href="{% url 'ai_course_generator' %}" class="text-muted text-decoration-none small">AI Generator</a>
+        {% else %}
+          <a href="{% url 'all_courses' %}" class="text-muted text-decoration-none small">Courses</a>
+          <a href="{% url 'my_progress' %}#certificates" class="text-muted text-decoration-none small">🏆 Certificates</a>
+          <a href="{% url 'chatbot' %}"     class="text-muted text-decoration-none small">AI Chatbot</a>
+        {% endif %}
+      {% else %}
+        <a href="{% url 'login' %}"    class="text-muted text-decoration-none small">Login</a>
+        <a href="{% url 'register' %}" class="text-muted text-decoration-none small">Register</a>
+      {% endif %}
+    </div>
+    <small class="text-muted">© 2026 CourseAI. All rights reserved.</small>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Dark Mode -->
+<script>
+  const root   = document.getElementById('html-root');
+  const toggle = document.getElementById('darkModeToggle');
+  applyTheme(localStorage.getItem('theme') || 'light');
+
+  function applyTheme(theme) {
+    root.setAttribute('data-theme', theme);
+    toggle.textContent = theme === 'dark' ? '☀️' : '🌙';
+    localStorage.setItem('theme', theme);
+  }
+
+  function toggleDarkMode() {
+    applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  }
+</script>
+
+<!-- Search Auto-suggest (students only) -->
+<script>
+  const searchInput   = document.getElementById('globalSearch');
+  const searchResults = document.getElementById('searchResults');
+
+  if (searchInput) {
+    searchInput.addEventListener('input', function() {
+      const q = this.value;
+      if (q.length < 2) { searchResults.style.display = 'none'; return; }
+      fetch(`/search/suggestions/?q=${encodeURIComponent(q)}`)
+        .then(r => r.json())
+        .then(data => {
+          if (!data.results.length) { searchResults.style.display='none'; return; }
+          searchResults.innerHTML = data.results.map(c =>
+            `<a href="/course/${c.id}/">
+              <i class="bi bi-book me-2 text-primary"></i>${c.title}
+              <span class="badge bg-secondary ms-1"
+                    style="font-size:0.7rem;">${c.level}</span>
+            </a>`
+          ).join('');
+          searchResults.style.display = 'block';
+        });
+    });
+    document.addEventListener('click', e => {
+      if (!searchInput.contains(e.target)) searchResults.style.display = 'none';
+    });
+  }
+</script>
+
+<!-- Live Chat Widget (students only) -->
+{% if user.is_authenticated and not user.is_staff and not user.userprofile.is_teacher %}
+<div id="chatWidget" style="position:fixed;bottom:24px;right:24px;z-index:9999;">
+  <button onclick="toggleChat()"
+          style="width:56px;height:56px;border-radius:50%;background:#0d6efd;
+                 color:white;border:none;font-size:1.4rem;cursor:pointer;
+                 box-shadow:0 4px 20px rgba(13,110,253,0.4);transition:transform 0.2s;"
+          onmouseover="this.style.transform='scale(1.1)'"
+          onmouseout="this.style.transform='scale(1)'">
+    💬
+  </button>
+  <div id="chatBox"
+       style="display:none;position:absolute;bottom:68px;right:0;width:320px;
+              background:var(--card-bg);border:1px solid var(--border-color);
+              border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,0.2);overflow:hidden;">
+    <div style="background:linear-gradient(135deg,#0d6efd,#6610f2);
+                color:white;padding:14px 16px;
+                display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <strong>💬 CourseAI Support</strong><br>
+        <small style="opacity:0.8;">🟢 We're online!</small>
+      </div>
+      <button onclick="toggleChat()"
+              style="background:none;border:none;color:white;
+                     font-size:1.2rem;cursor:pointer;">✕</button>
+    </div>
+    <div id="chatMessages"
+         style="height:260px;overflow-y:auto;padding:14px;
+                font-size:0.88rem;background:var(--bg-color);">
+      <div style="background:var(--card-bg);border-radius:12px;padding:10px 14px;
+                  margin-bottom:10px;border:1px solid var(--border-color);">
+        👋 Hi! I'm CourseAI Support. How can I help you today?
+      </div>
+    </div>
+    <div style="padding:10px 12px;border-top:1px solid var(--border-color);
+                background:var(--card-bg);display:flex;gap:8px;">
+      <input type="text" id="chatInput" class="form-control form-control-sm"
+             placeholder="Type a message..."
+             onkeypress="if(event.key==='Enter') sendChatMsg()"
+             style="border-radius:20px;">
+      <button class="btn btn-primary btn-sm px-3"
+              onclick="sendChatMsg()" style="border-radius:20px;">
+        <i class="bi bi-send"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleChat() {
+  const box = document.getElementById('chatBox');
+  box.style.display = box.style.display === 'none' ? 'block' : 'none';
+}
+
+const chatResponses = {
+  'hello':       'Hello! How can I help you today? 😊',
+  'hi':          'Hi there! What can I assist you with?',
+  'certificate': 'Go to /progress/ and set a course to 100% to earn your certificate!',
+  'course':      'Browse all courses at /courses/. Filter by category, level, and rating!',
+  'enroll':      'Click the Enroll button on any course page to enroll instantly!',
+  'progress':    'Track your learning progress at /progress/.',
+  'quiz':        'Take quizzes after completing courses to earn bonus points!',
+  'points':      'Earn: Enroll +10pts, 50% progress +25pts, Complete +100pts, Pass quiz +50pts!',
+  'leaderboard': 'Check the leaderboard at /leaderboard/ to see top learners!',
+  'help':        'I can help with courses, enrollment, certificates, and more!',
+  'contact':     'Reach us at /contact/ or email support@courseai.com',
+  'blog':        'Check our blog at /blog/ for tips and announcements!',
+  'default':     'Thanks for reaching out! Visit /contact/ for detailed support. 🙏'
+};
+
+function sendChatMsg() {
+  const input    = document.getElementById('chatInput');
+  const messages = document.getElementById('chatMessages');
+  const msg      = input.value.trim();
+  if (!msg) return;
+
+  messages.innerHTML += `
+    <div style="text-align:right;margin-bottom:10px;">
+      <span style="background:#0d6efd;color:white;border-radius:12px 12px 2px 12px;
+                   padding:8px 14px;display:inline-block;max-width:80%;
+                   font-size:0.88rem;">${msg}</span>
+    </div>`;
+
+  const lower  = msg.toLowerCase();
+  let response = chatResponses['default'];
+  for (const key in chatResponses) {
+    if (lower.includes(key)) { response = chatResponses[key]; break; }
+  }
+
+  setTimeout(() => {
+    messages.innerHTML += `
+      <div style="margin-bottom:10px;">
+        <span style="background:var(--card-bg);border:1px solid var(--border-color);
+                     border-radius:12px 12px 12px 2px;padding:8px 14px;
+                     display:inline-block;max-width:80%;font-size:0.88rem;
+                     color:var(--text-color);">${response}</span>
+      </div>`;
+    messages.scrollTop = messages.scrollHeight;
+  }, 600);
+
+  input.value = '';
+  messages.scrollTop = messages.scrollHeight;
+}
+</script>
+{% endif %}
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>
