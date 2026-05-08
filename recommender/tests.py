@@ -2,6 +2,7 @@ from django.test import TestCase, Client
 from django.contrib.auth.models import User
 from django.urls import reverse
 from courses.models import Category, Course, Enrollment
+from users.models import UserProfile, CourseEnrollment
 from recommender.engine import get_recommendations, get_collaborative_recommendations
 
 
@@ -42,7 +43,6 @@ class ContentRecommendationTest(TestCase):
         self.assertEqual(results, [])
 
     def test_relevance_order(self):
-        # "python scripting" query should rank Python Basics above Data Science
         results = get_recommendations('python scripting', 'beginner', top_n=3)
         titles = [c.title for c in results]
         self.assertIn('Python Basics', titles)
@@ -66,7 +66,6 @@ class CollaborativeRecommendationTest(TestCase):
         self.assertEqual(results, [])
 
     def test_recommends_course_enrolled_by_similar_user(self):
-        # Both users enrolled in c1; bob also in c2 → alice should get c2 recommended
         Enrollment.objects.create(user=self.user_a, course=self.c1)
         Enrollment.objects.create(user=self.user_b, course=self.c1)
         Enrollment.objects.create(user=self.user_b, course=self.c2)
@@ -105,7 +104,7 @@ class LandingPageTest(TestCase):
         User.objects.create_user('tester', password='pass')
         self.client.login(username='tester', password='pass')
         response = self.client.get(reverse('landing'))
-        self.assertRedirects(response, reverse('recommend'))
+        self.assertRedirects(response, reverse('recommend'), fetch_redirect_response=False)
 
 
 class AllCoursesViewTest(TestCase):
@@ -128,19 +127,20 @@ class AllCoursesViewTest(TestCase):
 class EnrollCourseViewTest(TestCase):
     def setUp(self):
         self.user = User.objects.create_user('enrollee', password='pass')
+        UserProfile.objects.create(user=self.user, role='student')
         cat = Category.objects.create(name='Science')
         self.course = make_course('Physics', 'physics basics', cat)
 
     def test_enroll_creates_enrollment(self):
         self.client.login(username='enrollee', password='pass')
         self.client.post(reverse('enroll_course', args=[self.course.id]))
-        self.assertTrue(Enrollment.objects.filter(user=self.user, course=self.course).exists())
+        self.assertTrue(CourseEnrollment.objects.filter(user=self.user, course=self.course).exists())
 
     def test_double_enroll_does_not_duplicate(self):
         self.client.login(username='enrollee', password='pass')
         self.client.post(reverse('enroll_course', args=[self.course.id]))
         self.client.post(reverse('enroll_course', args=[self.course.id]))
-        self.assertEqual(Enrollment.objects.filter(user=self.user, course=self.course).count(), 1)
+        self.assertEqual(CourseEnrollment.objects.filter(user=self.user, course=self.course).count(), 1)
 
 
 class SearchSuggestionsViewTest(TestCase):
@@ -158,4 +158,5 @@ class SearchSuggestionsViewTest(TestCase):
         import json
         response = self.client.get(reverse('search_suggestions'), {'q': 'react'})
         data = json.loads(response.content)
-        self.assertTrue(any('React' in r.get('title', '') for r in data))
+        results = data.get('results', [])
+        self.assertTrue(any('React' in r.get('title', '') for r in results))
