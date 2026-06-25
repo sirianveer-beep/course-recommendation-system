@@ -54,7 +54,7 @@
     <div class="card mt-3 shadow-sm">
       <div class="card-body">
         <h5>{% if user_review %}Update Review{% else %}Write a Review{% endif %}</h5>
-        <form method="post">
+        <form method="post" action="{% url 'course_detail' course.id %}">
           {% csrf_token %}
           <div class="mb-3">
             <label class="form-label">Rating</label>
@@ -87,6 +87,27 @@
           <li>💬 Reviews: <strong>{{ reviews.count }}</strong></li>
         </ul>
         <a href="{% url 'all_courses' %}" class="btn btn-outline-secondary w-100">← Back to Courses</a>
+        <hr>
+        <h5>&#x1F468;&#x200D;&#x1F3EB; Instructor</h5>
+        {% if course.created_by %}
+        {% with teacher=course.created_by %}
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <div style="width:45px;height:45px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ef4444);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:1.1rem;">
+            {{ teacher.username|first|upper }}
+          </div>
+          <div>
+            <strong>{{ teacher.get_full_name|default:teacher.username }}</strong><br>
+            <small class="text-muted">{{ teacher.userprofile.designation }}</small>
+          </div>
+        </div>
+        <p class="mb-1"><small>{{ teacher.userprofile.department }}</small></p>
+        <p class="mb-1"><small>{{ teacher.userprofile.experience }} years experience</small></p>
+        <p class="mb-2"><small>{{ teacher.userprofile.expertise }}</small></p>
+        <a href="{% url 'public_profile' teacher.username %}" class="btn btn-outline-warning btn-sm w-100">
+          View Teacher Profile
+        </a>
+        {% endwith %}
+        {% endif %}
       </div>
     </div>
   </div>

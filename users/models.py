@@ -25,6 +25,11 @@ class UserProfile(models.Model):
                                       help_text="Profile picture URL")
     phone           = models.CharField(max_length=15, blank=True,
                                        help_text="With country code e.g. +919876543210")
+    designation     = models.CharField(max_length=100, blank=True, help_text="e.g. Senior Professor")
+    department      = models.CharField(max_length=100, blank=True, help_text="e.g. Computer Science")
+    experience      = models.IntegerField(default=0, help_text="Years of experience")
+    expertise       = models.CharField(max_length=300, blank=True, help_text="e.g. Python, ML, Django")
+    linkedin        = models.URLField(blank=True, help_text="LinkedIn profile URL")
     otp_secret      = models.CharField(max_length=32, blank=True)
     is_2fa_enabled  = models.BooleanField(default=False)
 

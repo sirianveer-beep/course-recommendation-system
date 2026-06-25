@@ -26,3 +26,6 @@ urlpatterns = [
              template_name='users/password_reset_complete.html'),
          name='password_reset_complete'),
 ] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
+
+handler404 = 'recommender.views.error_404'
+handler500 = 'recommender.views.error_500'

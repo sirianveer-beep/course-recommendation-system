@@ -1,6 +1,8 @@
-﻿# courses/admin.py
+# courses/admin.py
 from django.contrib import admin
-from .models import Course, Lesson, Category, BlogPost, Quiz, Question, QuizResult, CourseComment, Enrollment
+from .models import Course, Lesson, Category, BlogPost, Quiz, Question, QuizResult, CourseComment
+
+
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
     list_display = ['name']
@@ -48,8 +50,3 @@ class CourseCommentAdmin(admin.ModelAdmin):
     list_display = ['user', 'course', 'created_at', 'likes']
     list_filter = ['course']
 
-@admin.register(Enrollment)
-class EnrollmentAdmin(admin.ModelAdmin):
-    list_display = ['user', 'course', 'enrolled_at']
-    list_filter = ['course']
-    search_fields = ['user__username', 'course__title']

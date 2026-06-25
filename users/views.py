@@ -46,7 +46,7 @@ class TeacherProfileForm(forms.ModelForm):
 
     class Meta:
         model  = UserProfile
-        fields = ['bio', 'avatar', 'phone']
+        fields = ['bio', 'avatar', 'phone', 'designation', 'department', 'experience', 'expertise']
         widgets = {
             'avatar': forms.URLInput(
                 attrs={'placeholder': 'https://example.com/photo.jpg'}),

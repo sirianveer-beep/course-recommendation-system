@@ -6,7 +6,6 @@ from django.db.models import Count, Avg
 from users.models import UserProfile, CourseEnrollment, CourseProgress
 from courses.models import Course
 from django.conf import settings
-import google.genai as genai
 
 GEMINI_API_KEY = getattr(settings, "GEMINI_API_KEY", "")
 
@@ -92,6 +91,7 @@ def enroll_course(request, course_id):
     enrollment, created = CourseEnrollment.objects.get_or_create(
         user=request.user, course=course)
     if created:
+        award_points(request.user, 10, "Enrolled in a course!")
         if request.user.email:
             send_mail(
                 subject=f'Enrolled: {course.title}',
@@ -161,13 +161,14 @@ def course_detail(request, course_id):
     if request.method == 'POST' and enrolled:
         rating      = int(request.POST.get('rating', 5))
         review_text = request.POST.get('review', '')
+        award_points(request.user, 5, "Wrote a review!")
         CourseReview.objects.update_or_create(
             user=request.user, course=course,
             defaults={'rating': rating, 'review': review_text}
         )
         avg = CourseReview.objects.filter(course=course).aggregate(avg=Avg('rating'))['avg']
         Course.objects.filter(id=course_id).update(rating=round(avg, 1))
-        return redirect('course_detail', course_id=course_id)
+        return redirect('course_detail', course_id)
     return render(request, 'recommender/course_detail.html', {
         'course':      course,
         'reviews':     reviews,
@@ -201,6 +202,9 @@ def update_progress(request, course_id):
             user=request.user, course_id=course_id)
         cp.progress = progress
         if progress >= 100:
+            award_points(request.user, 100, "Completed a course!")
+        elif progress >= 50:
+            award_points(request.user, 25, "Reached 50% progress!")
             cp.completed    = True
             cp.completed_at = timezone.now()
             create_notification(
@@ -265,49 +269,50 @@ def chatbot_view(request):
     user_message = ""
 
     if request.method == "POST":
-        user_message = request.POST.get("message", "").lower()
+        user_message = request.POST.get("message", "")
         if user_message:
-            # Smart rule-based responses — no API needed
-            if any(w in user_message for w in ['hello', 'hi', 'hey', 'hii']):
-                response_text = "👋 Hello! I'm CourseAI Assistant. I can help you with courses, progress, certificates, quizzes, and more!"
-            elif 'recommend' in user_message or 'suggest' in user_message:
-                response_text = "🎯 Go to your Home page to see AI-powered recommendations! Update your profile interests for better suggestions."
-            elif 'python' in user_message:
-                response_text = "🐍 We have great Python courses! Check 'Python for Beginners' and 'Advanced Python Programming' in the Courses section."
-            elif 'machine learning' in user_message or ' ml ' in user_message:
-                response_text = "🤖 For ML courses, check 'Machine Learning A-Z' and 'Advanced Machine Learning' in our Data Science category!"
-            elif 'certificate' in user_message:
-                response_text = "🏆 Complete any course to 100% progress and your Certificate will be generated automatically! Visit /progress/ to track."
-            elif 'enroll' in user_message:
-                response_text = "📚 Click the Enroll button on any course page. You can browse all courses at /courses/"
-            elif 'progress' in user_message:
-                response_text = "📊 Visit /progress/ to update your learning progress using the slider. Reach 100% to earn your certificate!"
-            elif 'quiz' in user_message:
-                response_text = "📝 After completing a course, take the quiz to earn 50 bonus points! Go to Progress page and click Take Quiz."
-            elif 'point' in user_message or 'leaderboard' in user_message:
-                response_text = "🏆 Earn points: Enroll (+10), 50% progress (+25), Complete course (+100), Pass quiz (+50)! See /leaderboard/"
-            elif 'streak' in user_message:
-                response_text = "🔥 Update your progress daily to build a learning streak! Check your streak on the Progress page."
-            elif 'bookmark' in user_message or 'wishlist' in user_message:
-                response_text = "📦 Click the 🔖 bookmark button on any course to save it to your Wishlist at /wishlist/"
-            elif 'blog' in user_message:
-                response_text = "📝 Check our Blog at /blog/ for latest tips, announcements and learning resources!"
-            elif 'contact' in user_message or 'help' in user_message or 'support' in user_message:
-                response_text = "📬 Visit /contact/ for support or email us at support@courseai.com. We're here to help!"
-            elif 'teacher' in user_message:
-                response_text = "👨‍🏫 Teachers can create courses, manage students, and use AI Course Generator from the Teacher Dashboard!"
-            elif 'dark' in user_message or 'mode' in user_message:
-                response_text = "🌙 Click the moon button in the navbar to toggle Dark Mode! Your preference is saved automatically."
-            elif 'login' in user_message or 'register' in user_message or 'signup' in user_message:
-                response_text = "🔐 Visit /users/register/ to create an account or /users/login/ to sign in!"
-            elif 'password' in user_message or 'forgot' in user_message:
-                response_text = "🔑 Click 'Reset Password' in your profile dropdown or visit /password-reset/ to reset your password."
-            elif any(w in user_message for w in ['bye', 'goodbye', 'thank']):
-                response_text = "👋 Thank you for using CourseAI! Happy learning! Come back anytime. 🎓"
-            elif 'course' in user_message:
-                response_text = "📖 Browse all courses at /courses/. Filter by Category, Level, and Rating to find the perfect course!"
-            else:
-                response_text = "🤔 I can help you with: courses, enrollment, progress, certificates, quizzes, points, wishlist, and more! What would you like to know?"
+            try:
+                from groq import Groq
+                import os
+                client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
+
+                system_context = """You are CourseAI Assistant, a helpful chatbot for an online learning platform.
+You help students with: finding courses, enrollment, progress tracking, certificates, quizzes, points, leaderboard, wishlist, blog, and teacher dashboard.
+Keep responses short, friendly, and relevant to the platform. Use emojis occasionally.
+Important URLs: /courses/, /progress/, /leaderboard/, /wishlist/, /blog/, /contact/, /users/register/, /users/login/"""
+
+                history_text = ""
+                for msg in chat_history[-6:]:
+                    msg_role = msg.get("role", "")
+                    msg_content = msg.get("content", "")
+                    role = "User" if msg_role == "user" else "Assistant"
+                    history_text += role + ": " + msg_content + "\n"
+
+                response = client.chat.completions.create(
+                    model="llama-3.3-70b-versatile",
+                    messages=[
+                        {"role": "system", "content": system_context},
+                        {"role": "user", "content": history_text + "\nUser: " + user_message}
+                    ]
+                )
+                response_text = response.choices[0].message.content
+
+            except Exception as e:
+                print(f"GEMINI ERROR: {e}")
+                # Fallback to rule-based if Gemini fails
+                msg = user_message.lower()
+                if any(w in msg for w in ['hello', 'hi', 'hey']):
+                    response_text = "👋 Hello! I'm CourseAI Assistant. How can I help you today?"
+                elif 'course' in msg:
+                    response_text = "📖 Browse all courses at /courses/. Filter by Category, Level, and Rating!"
+                elif 'certificate' in msg:
+                    response_text = "🏆 Complete any course to 100% to get your certificate!"
+                elif 'quiz' in msg:
+                    response_text = "📝 Take quizzes after completing courses to earn 50 bonus points!"
+                elif 'progress' in msg:
+                    response_text = "📊 Visit /progress/ to track your learning progress!"
+                else:
+                    response_text = "🤔 I can help with courses, enrollment, progress, certificates, quizzes and more!"
 
             chat_history.append({'role': 'user', 'content': user_message})
             chat_history.append({'role': 'assistant', 'content': response_text})
@@ -418,14 +423,12 @@ def take_quiz(request, course_id):
                 f'You passed the quiz for "{course.title}" with {score}%!',
                 link=f'/quiz/{course_id}/'
             )
-            # Auto complete progress when quiz is passed
             cp, _ = CourseProgress.objects.get_or_create(
                 user=request.user, course=course)
             cp.progress = 100
             cp.completed = True
             cp.completed_at = timezone.now()
             cp.save()
-            # Update streak
             from users.models import LearningStreak
             streak, _ = LearningStreak.objects.get_or_create(user=request.user)
             streak.update_streak()
@@ -458,18 +461,39 @@ def public_profile(request, username):
         profile    = profile_user.userprofile
     except Exception:
         profile    = None
-    enrollments    = CourseEnrollment.objects.filter(user=profile_user).select_related('course')
-    completed      = CourseProgress.objects.filter(user=profile_user, completed=True).count()
-    try:
-        points     = UserPoints.objects.get(user=profile_user)
-    except Exception:
-        points     = None
+
+    is_teacher = profile and profile.role == 'teacher'
+
+    if is_teacher:
+        # Teacher: show courses they created and students enrolled in those courses
+        teacher_courses = Course.objects.filter(created_by=profile_user)
+        student_enrollments = CourseEnrollment.objects.filter(course__in=teacher_courses).select_related('user', 'course')
+        total_students = student_enrollments.values('user').distinct().count()
+        enrollments = None
+        completed   = 0
+        points      = None
+    else:
+        # Student: show their own enrollments
+        teacher_courses     = None
+        student_enrollments = None
+        total_students      = 0
+        enrollments  = CourseEnrollment.objects.filter(user=profile_user).select_related('course')
+        completed    = CourseProgress.objects.filter(user=profile_user, completed=True).count()
+        try:
+            points   = UserPoints.objects.get(user=profile_user)
+        except Exception:
+            points   = None
+
     return render(request, 'recommender/public_profile.html', {
-        'profile_user': profile_user,
-        'profile':      profile,
-        'enrollments':  enrollments,
-        'completed':    completed,
-        'points':       points,
+        'profile_user':       profile_user,
+        'profile':            profile,
+        'enrollments':        enrollments,
+        'completed':          completed,
+        'points':             points,
+        'is_teacher':         is_teacher,
+        'teacher_courses':    teacher_courses,
+        'student_enrollments': student_enrollments,
+        'total_students':     total_students,
     })
 
 
@@ -497,6 +521,11 @@ def admin_dashboard(request):
         .annotate(count=Count('id'))
         .order_by('-count')
     )
+    from users.models import CourseReview
+    all_users = User.objects.order_by('-date_joined')
+    all_courses_list = Course.objects.all()
+    all_enrollments_list = CourseEnrollment.objects.select_related('user','course').order_by('-enrolled_at')
+    all_reviews_list = CourseReview.objects.select_related('user','course').order_by('-id')
     return render(request, 'recommender/dashboard.html', {
         'total_users':         total_users,
         'total_courses':       total_courses,
@@ -507,6 +536,10 @@ def admin_dashboard(request):
         'recent_enrollments':  recent_enrollments,
         'top_courses':         list(top_courses),
         'cat_stats':           list(cat_stats),
+        'all_users':           all_users,
+        'all_courses_list':    all_courses_list,
+        'all_enrollments_list': all_enrollments_list,
+        'all_reviews_list':    all_reviews_list,
     })
 
 
@@ -579,12 +612,38 @@ def teacher_dashboard(request):
     total_enrollments = CourseEnrollment.objects.filter(
         course__in=teacher_courses).count()
 
-    return render(request, 'recommender/teacher_dashboard.html', {
-        'courses':           teacher_courses,
-        'total_students':    total_students,
-        'total_enrollments': total_enrollments,
-    })
+    # Recent enrollments
+    from users.models import CourseProgress
+    recent_enrollments = CourseEnrollment.objects.filter(
+        course__in=teacher_courses
+    ).select_related('user', 'course').order_by('-enrolled_at')[:5]
 
+    # Top performing courses by enrollment count
+    top_courses = teacher_courses.annotate(
+        enrollment_count=Count('courseenrollment')
+    ).order_by('-enrollment_count')[:5]
+
+    # Student progress overview
+    total_completed = CourseProgress.objects.filter(
+        course__in=teacher_courses, completed=True
+    ).count()
+    total_in_progress = CourseProgress.objects.filter(
+        course__in=teacher_courses, completed=False, progress__gt=0
+    ).count()
+
+    all_courses = Course.objects.filter(created_by=request.user)
+    all_enrollments = CourseEnrollment.objects.filter(course__in=teacher_courses).select_related('user','course').order_by('-enrolled_at')
+    return render(request, 'recommender/teacher_dashboard.html', {
+        'courses':            teacher_courses,
+        'all_courses':        all_courses,
+        'all_enrollments':    all_enrollments,
+        'total_students':     total_students,
+        'total_enrollments':  total_enrollments,
+        'recent_enrollments': recent_enrollments,
+        'top_courses':        top_courses,
+        'total_completed':    total_completed,
+        'total_in_progress':  total_in_progress,
+    })
 
 @login_required
 def course_lessons(request, course_id):
@@ -605,7 +664,6 @@ def course_lessons(request, course_id):
     if not current_lesson and lessons.exists():
         current_lesson = lessons.first()
 
-    # Auto update progress when lesson is clicked
     if enrolled and current_lesson:
         total_lessons = lessons.count()
         if total_lessons > 0:
@@ -648,9 +706,6 @@ def ai_course_generator(request):
         level    = request.POST.get('level', 'beginner')
         category = request.POST.get('category', '')
 
-        import json as json_lib
-
-        # ── Smart Template-Based Generator (No API needed) ──
         lesson_templates = {
             'beginner': [
                 f"Introduction to {topic}",
@@ -684,10 +739,10 @@ def ai_course_generator(request):
         quiz_templates = [
             {
                 "text": f"What is the primary purpose of {topic}?",
-                "option_a": f"To manage databases",
+                "option_a": "To manage databases",
                 "option_b": f"To solve problems related to {topic}",
-                "option_c": f"To design websites only",
-                "option_d": f"None of the above",
+                "option_c": "To design websites only",
+                "option_d": "None of the above",
                 "correct": "b"
             },
             {
@@ -888,6 +943,7 @@ def course_discussion(request, course_id):
         'enrolled': enrolled,
     })
 
+
 @login_required
 def admin_profile(request):
     from users.models import UserProfile
@@ -917,3 +973,66 @@ def update_admin_profile(request):
         profile.save()
         create_notification(request.user, 'Admin profile updated successfully!', link='/admin-profile/')
     return redirect('admin_profile')
+
+def error_404(request, exception):
+    return render(request, '404.html', status=404)
+
+
+def error_500(request):
+    return render(request, '500.html', status=500)
+
+
+def all_teachers(request):
+    from users.models import UserProfile
+    teachers = UserProfile.objects.filter(role='teacher').select_related('user')
+    return render(request, 'recommender/all_teachers.html', {'teachers': teachers})
+
+
+@login_required
+def student_dashboard(request):
+    from users.models import UserPoints, LearningStreak, CourseBookmark, CourseReview
+    enrollments   = CourseEnrollment.objects.filter(user=request.user).select_related('course')
+    progress_data = []
+    for e in enrollments:
+        cp, _ = CourseProgress.objects.get_or_create(user=request.user, course=e.course)
+        progress_data.append({'course': e.course, 'progress': cp})
+    completed   = [p for p in progress_data if p['progress'].completed]
+    in_progress = [p for p in progress_data if not p['progress'].completed and p['progress'].progress > 0]
+    not_started = [p for p in progress_data if p['progress'].progress == 0]
+    try:
+        points_obj = UserPoints.objects.get(user=request.user)
+        points = points_obj.points
+        badge  = points_obj.level
+    except UserPoints.DoesNotExist:
+        points = 0
+        badge  = 'Beginner'
+    try:
+        streak = LearningStreak.objects.get(user=request.user).current_streak
+    except LearningStreak.DoesNotExist:
+        streak = 0
+    recent_reviews  = CourseReview.objects.filter(user=request.user).select_related('course').order_by('-id')[:3]
+    bookmarks       = CourseBookmark.objects.filter(user=request.user).select_related('course')[:4]
+    recommendations = Course.objects.exclude(
+        id__in=enrollments.values_list('course_id', flat=True)
+    ).order_by('-rating')[:4]
+    return render(request, 'recommender/student_dashboard.html', {
+        'total_enrolled':  enrollments.count(),
+        'completed_count': len(completed),
+        'in_progress':     in_progress,
+        'not_started':     not_started,
+        'completed':       completed,
+        'points':          points,
+        'badge':           badge,
+        'streak':          streak,
+        'recent_reviews':  recent_reviews,
+        'bookmarks':       bookmarks,
+        'recommendations': recommendations,
+    })
+
+
+
+
+
+
+
+

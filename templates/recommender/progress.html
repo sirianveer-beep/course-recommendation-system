@@ -98,14 +98,20 @@
       </div>
 
       {% if item.progress.completed %}
-        <a href="{% url 'certificate' item.course.id %}"
-           class="btn btn-warning btn-sm me-2">
-          🏆 Get Certificate
-        </a>
-        <a href="{% url 'take_quiz' item.course.id %}"
-           class="btn btn-outline-primary btn-sm">
-          📝 Take Quiz
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{% url 'certificate' item.course.id %}"
+             class="btn btn-warning btn-sm fw-bold">
+            🏆 Get Certificate
+          </a>
+          <a href="{% url 'take_quiz' item.course.id %}"
+             class="btn btn-outline-primary btn-sm">
+            📝 Take Quiz
+          </a>
+          <a href="{% url 'course_detail' item.course.id %}#review"
+             class="btn btn-outline-success btn-sm">
+            ⭐ Write Review
+          </a>
+        </div>
       {% else %}
         <form method="post" action="{% url 'update_progress' item.course.id %}">
           {% csrf_token %}

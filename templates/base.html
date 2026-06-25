@@ -374,6 +374,9 @@
           <li><a class="dropdown-item" href="{% url 'leaderboard' %}">
             <i class="bi bi-trophy text-warning"></i> Leaderboard
           </a></li>
+          <li><a class="dropdown-item" href="{% url 'all_teachers' %}">
+            <i class="bi bi-people text-warning"></i> Meet Teachers
+          </a></li>
           <li><hr class="dropdown-divider"></li>
           <li>
             <span style="font-size:0.75rem;color:var(--text-muted);
@@ -429,8 +432,6 @@
               Teaching Tools
             </span>
           </li>
-          <li><a class="dropdown-item" href="{% url 'user_analytics' %}">
-            <i class="bi bi-graph-up text-info"></i> Analytics
           </a></li>
           <li><a class="dropdown-item" href="{% url 'blog_list' %}">
             <i class="bi bi-newspaper text-info"></i> Blog
@@ -444,6 +445,7 @@
 
       {% else %}
       <!-- ========== STUDENT NAVBAR ========== -->
+      <a class="nav-link-custom d-none d-lg-flex" href="{% url 'student_dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
       <a class="nav-link-custom d-none d-lg-flex" href="{% url 'recommend' %}">
         <i class="bi bi-house"></i> Home
       </a>
@@ -467,14 +469,15 @@
               Learning
             </span>
           </li>
-          <li><a class="dropdown-item" href="{% url 'user_analytics' %}">
-            <i class="bi bi-graph-up text-primary"></i> Analytics
           </a></li>
           <li><a class="dropdown-item" href="{% url 'chatbot' %}">
             <i class="bi bi-robot text-success"></i> AI Chatbot
           </a></li>
           <li><a class="dropdown-item" href="{% url 'leaderboard' %}">
             <i class="bi bi-trophy text-warning"></i> Leaderboard
+          </a></li>
+          <li><a class="dropdown-item" href="{% url 'all_teachers' %}">
+            <i class="bi bi-people text-warning"></i> Meet Teachers
           </a></li>
           <li><hr class="dropdown-divider"></li>
           <li>
@@ -562,8 +565,6 @@
             <i class="bi bi-book text-primary"></i> Manage Courses
           </a></li>
           <li><hr class="dropdown-divider"></li>
-          <li><a class="dropdown-item" href="{% url 'password_reset' %}">
-            <i class="bi bi-key text-secondary"></i> Reset Password
           </a></li>
           <li><hr class="dropdown-divider"></li>
           <li><a class="dropdown-item text-danger" href="{% url 'logout' %}">
@@ -588,8 +589,6 @@
           <li><a class="dropdown-item" href="{% url 'ai_course_generator' %}">
             <i class="bi bi-robot text-success"></i> AI Course Generator
           </a></li>
-          <li><a class="dropdown-item" href="{% url 'user_analytics' %}">
-            <i class="bi bi-graph-up text-info"></i> Analytics
           </a></li>
           <li><hr class="dropdown-divider"></li>
           <li>
@@ -599,8 +598,6 @@
               Account
             </span>
           </li>
-          <li><a class="dropdown-item" href="{% url 'password_reset' %}">
-            <i class="bi bi-key text-secondary"></i> Reset Password
           </a></li>
           <li><hr class="dropdown-divider"></li>
           <li><a class="dropdown-item text-danger" href="{% url 'logout' %}">
@@ -625,11 +622,12 @@
           <li><a class="dropdown-item" href="{% url 'my_progress' %}#certificates">
             <i class="bi bi-award text-warning"></i> My Certificates
           </a></li>
-          <li><a class="dropdown-item" href="{% url 'user_analytics' %}">
-            <i class="bi bi-graph-up text-info"></i> My Analytics
           </a></li>
           <li><a class="dropdown-item" href="{% url 'leaderboard' %}">
             <i class="bi bi-trophy text-warning"></i> Leaderboard
+          </a></li>
+          <li><a class="dropdown-item" href="{% url 'all_teachers' %}">
+            <i class="bi bi-people text-warning"></i> Meet Teachers
           </a></li>
           <li><a class="dropdown-item" href="{% url 'wishlist' %}">
             <i class="bi bi-bookmark-heart text-warning"></i> My Wishlist
@@ -642,8 +640,6 @@
               Account
             </span>
           </li>
-          <li><a class="dropdown-item" href="{% url 'password_reset' %}">
-            <i class="bi bi-key text-secondary"></i> Reset Password
           </a></li>
           <li><hr class="dropdown-divider"></li>
           <li><a class="dropdown-item text-danger" href="{% url 'logout' %}">
@@ -661,6 +657,8 @@
       </a>
       <a class="nav-link-custom" href="{% url 'leaderboard' %}">
         <i class="bi bi-trophy"></i> Leaderboard
+            <i class="bi bi-people text-warning"></i> Meet Teachers
+          </a></li>
       </a>
       <a class="nav-link-custom" href="{% url 'contact' %}">
         <i class="bi bi-chat-dots"></i> Contact
@@ -712,7 +710,7 @@
     <a class="nav-link-custom" href="{% url 'all_courses' %}">📖 Manage Courses</a>
     <a class="nav-link-custom" href="{% url 'blog_list' %}">📝 Blog</a>
     <a class="nav-link-custom" href="{% url 'leaderboard' %}">🥇 Leaderboard</a>
-    <a class="nav-link-custom" href="{% url 'newsletter' %}">📰 Newsletter</a>
+    
     <a class="nav-link-custom" href="{% url 'contact' %}">📬 Contact Messages</a>
 
     {% elif user.userprofile.is_teacher %}
@@ -722,7 +720,6 @@
     <a class="nav-link-custom" href="{% url 'teacher_dashboard' %}">📊 Teacher Dashboard</a>
     <a class="nav-link-custom" href="{% url 'all_courses' %}">📖 Courses</a>
     <a class="nav-link-custom" href="{% url 'ai_course_generator' %}">🤖 AI Generator</a>
-    <a class="nav-link-custom" href="{% url 'user_analytics' %}">📈 Analytics</a>
     <a class="nav-link-custom" href="{% url 'edit_profile' %}">👤 Profile</a>
     <a class="nav-link-custom" href="{% url 'blog_list' %}">📝 Blog</a>
     <a class="nav-link-custom" href="{% url 'contact' %}">📬 Contact</a>
@@ -733,11 +730,10 @@
     <a class="nav-link-custom" href="{% url 'all_courses' %}">📖 Courses</a>
     <a class="nav-link-custom" href="{% url 'my_progress' %}">📊 Progress</a>
     <a class="nav-link-custom" href="{% url 'my_progress' %}#certificates">🏆 Certificates</a>
-    <a class="nav-link-custom" href="{% url 'user_analytics' %}">📈 Analytics</a>
     <a class="nav-link-custom" href="{% url 'chatbot' %}">🤖 AI Chatbot</a>
     <a class="nav-link-custom" href="{% url 'blog_list' %}">📝 Blog</a>
     <a class="nav-link-custom" href="{% url 'leaderboard' %}">🥇 Leaderboard</a>
-    <a class="nav-link-custom" href="{% url 'newsletter' %}">📰 Newsletter</a>
+    
     <a class="nav-link-custom" href="{% url 'notifications' %}">🔔 Notifications</a>
     <a class="nav-link-custom" href="{% url 'edit_profile' %}">👤 Profile</a>
     <a class="nav-link-custom" href="{% url 'wishlist' %}">📦 Wishlist</a>
@@ -785,7 +781,8 @@
       <a href="{% url 'blog_list' %}"   class="text-muted text-decoration-none small">Blog</a>
       <a href="{% url 'contact' %}"     class="text-muted text-decoration-none small">Contact</a>
       <a href="{% url 'leaderboard' %}" class="text-muted text-decoration-none small">Leaderboard</a>
-      <a href="{% url 'newsletter' %}"  class="text-muted text-decoration-none small">Newsletter</a>
+      <a href="{% url 'all_teachers' %}" class="text-muted text-decoration-none small">Meet Teachers</a>
+      
       {% if user.is_authenticated %}
         {% if user.is_staff %}
           <a href="{% url 'dashboard' %}" class="text-muted text-decoration-none small">Dashboard</a>
@@ -965,3 +962,5 @@ function sendChatMsg() {
 {% block extra_js %}{% endblock %}
 </body>
 </html>
+
+

@@ -19,9 +19,7 @@ urlpatterns = [
     path('blog/<int:post_id>/',               views.blog_detail,          name='blog_detail'),
     path('leaderboard/',                      views.leaderboard,          name='leaderboard'),
     path('quiz/<int:course_id>/',             views.take_quiz,            name='take_quiz'),
-    path('profile/<str:username>/',           views.public_profile,       name='public_profile'),
-    path('newsletter/',                       views.newsletter_subscribe, name='newsletter'),
-    path('search/suggestions/',               views.search_suggestions,   name='search_suggestions'),
+    path('profile/<str:username>/',           views.public_profile,       name='public_profile'),    path('search/suggestions/',               views.search_suggestions,   name='search_suggestions'),
     path('teacher/',                          views.teacher_dashboard,    name='teacher_dashboard'),
     path('course/<int:course_id>/lessons/',   views.course_lessons,       name='course_lessons'),
     path('ai-generator/',                     views.ai_course_generator,  name='ai_course_generator'),
@@ -30,6 +28,12 @@ urlpatterns = [
     path('bookmark/<int:course_id>/',         views.toggle_bookmark,      name='toggle_bookmark'),
     path('course/<int:course_id>/related/',   views.related_courses,      name='related_courses'),
     path('course/<int:course_id>/discussion/',views.course_discussion,    name='course_discussion'),
+    path('newsletter/', views.newsletter_subscribe, name='newsletter'),
     path('admin-profile/', views.admin_profile, name='admin_profile'),
+    path('student-dashboard/', views.student_dashboard, name='student_dashboard'),
     path('admin-profile/update/', views.update_admin_profile, name='update_admin_profile'),   
+    path('teachers/',  views.all_teachers, name='all_teachers'),
 ]
+
+
+

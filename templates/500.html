@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}500 - Server Error{% endblock %}
+
+{% block content %}
+<div class="container text-center py-5">
+    <div class="py-5">
+        <h1 style="font-size: 8rem; font-weight: 700; color: #dc3545;">500</h1>
+        <h2 class="mb-3">Server Error</h2>
+        <p class="text-muted mb-4">Something went wrong on our end. Please try again later.</p>
+        <a href="/" class="btn btn-primary btn-lg me-2">Home</a>
+        <a href="/contact/" class="btn btn-outline-primary btn-lg">Contact Support</a>
+    </div>
+</div>
+{% endblock %}
